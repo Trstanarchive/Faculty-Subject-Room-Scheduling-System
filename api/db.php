@@ -1,0 +1,143 @@
+<?php
+// api/db.php - SQLite connection, schema, admin seed, auth helper
+declare(strict_types=1);
+
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path'     => '/',
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+function json_response(array $data, int $status = 200): void {
+    http_response_code($status);
+    header('Content-Type: application/json');
+    echo json_encode($data);
+    exit;
+}
+
+// Only the admin may call protected endpoints
+function require_admin(): void {
+    if (empty($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
+        json_response(['success' => false, 'message' => 'Not authorized.'], 401);
+    }
+}
+
+function getDB(): PDO {
+    static $pdo = null;
+    if ($pdo) return $pdo;
+
+    $dir = __DIR__ . '/../database';
+    if (!is_dir($dir)) mkdir($dir, 0755, true);
+
+    $pdo = new PDO('sqlite:' . $dir . '/faculty_scheduling.sqlite');
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    $pdo->exec('PRAGMA foreign_keys = ON');
+
+    initSchema($pdo);
+    return $pdo;
+}
+
+function initSchema(PDO $pdo): void {
+    // users = system accounts (the admin only). Faculty are NOT users.
+    $pdo->exec("
+    CREATE TABLE IF NOT EXISTS users (
+        id            INTEGER PRIMARY KEY AUTOINCREMENT,
+        full_name     TEXT NOT NULL,
+        email         TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        role          TEXT NOT NULL DEFAULT 'admin' CHECK (role IN ('admin','faculty')),
+        created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    ");
+
+    // One-time upgrade from the first version (schedules pointed at users)
+    $ver = (int)$pdo->query('PRAGMA user_version')->fetchColumn();
+    if ($ver < 2) {
+        $pdo->exec("DROP TABLE IF EXISTS schedules");
+        $pdo->exec("DELETE FROM users WHERE role <> 'admin'");
+        $pdo->exec("PRAGMA user_version = 2");
+    }
+
+    $pdo->exec("
+    CREATE TABLE IF NOT EXISTS faculty (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        full_name  TEXT NOT NULL,
+        email      TEXT,
+        department TEXT,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS subjects (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        subject_code TEXT NOT NULL UNIQUE,
+        subject_name TEXT NOT NULL,
+        units        INTEGER DEFAULT 3
+    );
+
+    CREATE TABLE IF NOT EXISTS rooms (
+        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+        room_name TEXT NOT NULL UNIQUE,
+        building  TEXT,
+        capacity  INTEGER,
+        room_type TEXT DEFAULT 'Lecture'
+    );
+
+    CREATE TABLE IF NOT EXISTS sections (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        section_name TEXT NOT NULL UNIQUE,
+        year_level   TEXT,
+        program      TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS schedules (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        faculty_id  INTEGER NOT NULL REFERENCES faculty(id)  ON DELETE CASCADE,
+        subject_id  INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+        room_id     INTEGER NOT NULL REFERENCES rooms(id)    ON DELETE CASCADE,
+        section_id  INTEGER NOT NULL REFERENCES sections(id) ON DELETE CASCADE,
+        day_of_week TEXT NOT NULL CHECK (day_of_week IN ('Mon','Tue','Wed','Thu','Fri','Sat','Sun')),
+        start_time  TEXT NOT NULL,
+        end_time    TEXT NOT NULL,
+        semester    TEXT,
+        school_year TEXT,
+        created_by  INTEGER REFERENCES users(id),
+        created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+        CHECK (start_time < end_time)
+    );
+    CREATE INDEX IF NOT EXISTS idx_sched_room ON schedules(room_id, day_of_week);
+    CREATE INDEX IF NOT EXISTS idx_sched_fac  ON schedules(faculty_id, day_of_week);
+
+    CREATE TABLE IF NOT EXISTS requests (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        faculty_id  INTEGER NOT NULL REFERENCES faculty(id)  ON DELETE CASCADE,
+        subject_id  INTEGER REFERENCES subjects(id) ON DELETE SET NULL,
+        day_of_week TEXT NOT NULL CHECK (day_of_week IN ('Mon','Tue','Wed','Thu','Fri','Sat','Sun')),
+        start_time  TEXT NOT NULL,
+        end_time    TEXT NOT NULL,
+        notes       TEXT,
+        status      TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+        ip          TEXT,
+        created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+        CHECK (start_time < end_time)
+    );
+
+    CREATE TABLE IF NOT EXISTS login_attempts (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        email        TEXT NOT NULL,
+        ip           TEXT,
+        attempted_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    ");
+
+    // Seed the admin if none exists
+    $admins = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn();
+    if ($admins === 0) {
+        $pdo->prepare('INSERT INTO users (full_name, email, password_hash, role) VALUES (?,?,?,?)')
+            ->execute(['Administrator', 'admin@faculty.local', password_hash('Admin@123', PASSWORD_DEFAULT), 'admin']);
+    }
+}

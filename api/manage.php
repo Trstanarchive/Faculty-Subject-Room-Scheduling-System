@@ -1,0 +1,88 @@
+<?php
+// api/manage.php - admin-only CRUD for faculty, subjects, rooms, sections
+// GET    manage.php?type=faculty            -> list
+// POST   manage.php?type=faculty            -> create  (JSON body)
+// PUT    manage.php?type=faculty&id=3       -> update  (JSON body)
+// DELETE manage.php?type=faculty&id=3       -> delete
+declare(strict_types=1);
+require __DIR__ . '/db.php';
+require_admin();
+
+$config = [
+    'faculty'  => ['cols' => ['full_name', 'email', 'department'],                      'required' => ['full_name']],
+    'subjects' => ['cols' => ['subject_code', 'subject_name', 'units'],                 'required' => ['subject_code', 'subject_name']],
+    'rooms'    => ['cols' => ['room_name', 'building', 'capacity', 'room_type'],        'required' => ['room_name']],
+    'sections' => ['cols' => ['section_name', 'year_level', 'program'],                 'required' => ['section_name']],
+];
+
+$type = $_GET['type'] ?? '';
+if (!isset($config[$type])) {
+    json_response(['success' => false, 'message' => 'Unknown resource.'], 400);
+}
+$cfg    = $config[$type];           // $type is whitelisted, safe to use in SQL below
+$db     = getDB();
+$method = $_SERVER['REQUEST_METHOD'];
+$id     = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+
+if ($method === 'GET') {
+    if ($type === 'faculty') {
+        $rows = $db->query("
+            SELECT f.id, f.full_name, f.email, f.department,
+                   COALESCE(GROUP_CONCAT(DISTINCT s.subject_code), '') AS assignments
+            FROM faculty f
+            LEFT JOIN schedules sc ON sc.faculty_id = f.id
+            LEFT JOIN subjects  s  ON s.id = sc.subject_id
+            GROUP BY f.id
+            ORDER BY f.full_name
+        ")->fetchAll();
+    } else {
+        $rows = $db->query("SELECT * FROM {$type} ORDER BY id DESC")->fetchAll();
+    }
+    json_response(['success' => true, 'data' => $rows]);
+}
+
+if ($method === 'DELETE') {
+    if ($id <= 0) json_response(['success' => false, 'message' => 'Missing id.'], 422);
+    $db->prepare("DELETE FROM {$type} WHERE id = ?")->execute([$id]);
+    json_response(['success' => true, 'message' => 'Deleted.']);
+}
+
+if ($method === 'POST' || $method === 'PUT') {
+    $input  = json_decode(file_get_contents('php://input'), true) ?? [];
+    $values = [];
+    foreach ($cfg['cols'] as $c) {
+        $v = isset($input[$c]) ? trim((string)$input[$c]) : '';
+        $values[$c] = ($v === '') ? null : $v;
+    }
+    foreach ($cfg['required'] as $c) {
+        if ($values[$c] === null) {
+            json_response(['success' => false, 'message' => 'Please fill in all required fields.'], 422);
+        }
+    }
+    if ($type === 'faculty' && $values['email'] !== null && !filter_var($values['email'], FILTER_VALIDATE_EMAIL)) {
+        json_response(['success' => false, 'message' => 'Invalid email format.'], 422);
+    }
+
+    try {
+        if ($method === 'POST') {
+            $cols = implode(',', $cfg['cols']);
+            $qs   = implode(',', array_fill(0, count($cfg['cols']), '?'));
+            $db->prepare("INSERT INTO {$type} ({$cols}) VALUES ({$qs})")->execute(array_values($values));
+            json_response(['success' => true, 'message' => 'Added.', 'id' => (int)$db->lastInsertId()]);
+        }
+
+        if ($id <= 0) json_response(['success' => false, 'message' => 'Missing id.'], 422);
+        $set = implode(',', array_map(fn($c) => "$c = ?", $cfg['cols']));
+        $params = array_values($values);
+        $params[] = $id;
+        $db->prepare("UPDATE {$type} SET {$set} WHERE id = ?")->execute($params);
+        json_response(['success' => true, 'message' => 'Updated.']);
+    } catch (PDOException $e) {
+        if ($e->getCode() === '23000') {
+            json_response(['success' => false, 'message' => 'That entry already exists.'], 409);
+        }
+        json_response(['success' => false, 'message' => 'Database error.'], 500);
+    }
+}
+
+json_response(['success' => false, 'message' => 'Method not allowed.'], 405);
