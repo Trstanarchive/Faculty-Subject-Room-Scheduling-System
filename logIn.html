@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="logIn.css">
+    <title>Faculty Room Scheduling System</title>
+</head>
+<body>
+    <div class="logIn-container">
+
+        <div class="left-side">
+            <div class="left-side-content">
+                <h1>Faculty Room Scheduling System</h1>
+                <p>Simplify faculty scheduling with a more organized approach.</p>
+                <img src="images/logo.png" id="logIn-logo" alt="Logo">
+            </div>
+        </div>
+        
+        <div class="right-side">
+            <div class="right-side-content">
+                <h2>Welcome !</h2>
+                <p style="text-align: center; margin-bottom: 20px; font-size: 14px;">Administrator log in</p>
+                <hr style="max-width: 200px; width: 100%; opacity: 0.5; margin-bottom: 25px;">
+
+                <p class="form-label">Email</p>
+                <input type="email" id="email" placeholder="Enter your email">
+
+                <p class="form-label">Password</p>
+                <input type="password" id="password" placeholder="Enter your password">
+
+                <p id="loginMessage" style="text-align:center;font-size:13px;min-height:18px;margin:0 0 15px;"></p>
+
+                <button id="logInbtn">Log In</button>
+
+                <p style="text-align:center;font-size:12px;margin-top:25px;color:#a6a6a6;">
+                    Are you faculty? <a href="request.html" style="color:#2f7fd1;text-decoration:none;">Submit a schedule request</a>
+                </p>
+            </div>
+        </div>
+
+    </div>
+    <script src="js/logIn.js"></script>
+</body>
+</html>

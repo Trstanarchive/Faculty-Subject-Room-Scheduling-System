@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="main.css">
+        <script src="js/main.js" defer></script>
+        <script src="js/common.js" defer></script>
+        <script src="js/faculty.js" defer></script>
+        <script src="js/subject.js" defer></script>
+        <script src="js/section.js" defer></script>
+        <script src="js/room.js" defer></script>
+        <script src="js/dashboard.js" defer></script>
+        <script src="js/schedule.js" defer></script>
+        <script src="js/requests.js" defer></script>
+        <script src="js/reports.js" defer></script>
+
+        <title>Faculty Room Schedule System</title>
+    </head>
+    <body>
+        <header class="topbar">
+            <button id="menuBtn" class="menu-btn" aria-label="Toggle menu" aria-expanded="true">
+                <span></span><span></span><span></span>
+            </button>
+            <strong>Faculty Room Scheduling System</strong>
+            <div class="admin">
+                <p style="font-family: 'Poppins'; font-size: 12px;">Admin</p>
+                <img src="images/user.png" id="adminIcon" alt="">
+            </div>
+            
+        </header>
+
+        <div class="layout">
+            <!-- side bar -->
+            <nav class="sidebar" id="sidebar">
+                <a href="#" class="active" data-page="dashboard"><img src="images/dashboard.png" class="sidebarIcons" alt="">Dashboard</a>
+
+                <hr style="margin-top: 20px; margin-bottom: 20px;">
+
+                <h4>MANAGEMENT</h4>
+                <a href="#" data-page="faculty" title="Faculty Management"><img src="images/faculty.png" class="sidebarIcons" alt="">Faculty Management</a>
+                <a href="#" data-page="subject" title="Subject Management"><img src="images/subject.png" class="sidebarIcons" alt="">Subject Management</a>
+                <a href="#" data-page="section" title="Section Management"><img src="images/faculty(2).png" class="sidebarIcons" alt="">Section Management</a>
+                <a href="#" data-page="room" title="Room Management"><img src="images/room.png" class="sidebarIcons" alt="">Room Management</a>
+
+                <h4>SCHEDULING</h4>
+                <a href="#" data-page="schedule" title="Schedules"><img src="images/schedule.png" class="sidebarIcons" alt="">Schedules</a>
+                <a href="#" data-page="requests" title="Schedule Requests"><img src="images/add.png" class="sidebarIcons" alt="">Schedule Requests</a>
+
+                <h4>REPORT</h4>
+                <a href="#" data-page="reports" title="Schedule Reports"><img src="images/report.png" class="sidebarIcons" alt="">Schedule Reports</a>
+
+                <hr>
+
+                <a href="logIn.html"><img src="images/logout.png" class="logOutIcon" alt="">Log out</a>
+            </nav>
+
+            <div class="backdrop" id="backdrop"></div>
+
+            <main class="content" id="content">
+                <!-- DASHBOARD -->
+                <section class="page active" id="dashboard">
+                    <h1>Dashboard</h1><p>Welcome back, Admin!</p>
+
+                    <!-- cards -->
+                    <div class="cards">
+                        <div class="card">
+                            <p>Total Faculty</p><h1 data-count="totalFaculty">0</h1>
+                        </div>
+                        <div class="card">
+                            <p>Total Subjects</p><h1 data-count="totalSubjects">0</h1>
+                        </div>
+                        <div class="card">
+                            <p>Total Sections</p><h1 data-count="totalSections">0</h1>
+                        </div>
+                        <div class="card">
+                            <p>Total Rooms</p><h1 data-count="totalRooms">0</h1>
+                        </div>
+                    </div>
+
+                    <!-- scheduled classes today + calendar -->
+                    <div class="row">
+                        <div class="box">
+                            <table class="dashboard-table">
+                                <thead>
+                                    <tr>
+                                        <th colspan="4" class="table-title">Scheduled Class</th>
+                                        <td style="text-align: right;"><button class="view-all" data-goto="schedule">View all →</button></td>
+                                    </tr>
+                                    <tr class="heading">
+                                        <th>Faculty</th><th>Subject</th><th>Section</th><th>Room</th><th>Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboardTodayData">
+                                    <!-- sample data -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="calendar" data-calendar>
+                            <div class="calendar-header"><h2 data-month-year></h2></div>
+                            <div class="calendar-days">
+                                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                            </div>
+                            <div class="calendar-dates" data-calendar-dates></div>
+                        </div>
+                    </div>
+
+                    <!-- recently added schedules (limit to 5, then full list in Schedule Reports) -->
+                    <div class="box">
+                        <table class="recent-table">
+                            <thead>
+                                <tr>
+                                    <th colspan="6" class="table-title">Recently Added Schedules</th>
+                                    <td style="text-align: right; border-bottom: 0;"><button class="view-all" data-goto="reports">View all →</button></td>
+                                </tr>
+                                <tr class="headings">
+                                    <th>Date</th>
+                                    <th>Faculty</th>
+                                    <th>Subject</th>
+                                    <th>Section</th>
+                                    <th>Room</th>
+                                    <th>Day</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentData">
+                                <!-- sample data -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- create new schedule button -->
+                    <div class="float-wrap">
+                        <button id="createScheduleBtn" type="button">+  <span>Create New Schedule</span></button>
+                    </div>
+                </section>
+
+                <!-- FACULTY MANAGEMENT -->
+                <section class="page" id="faculty">
+                    <h1>Faculty Management</h1>
+
+                    <div class="cards">
+                        <div class="card"><p>Total Faculty</p><h1 data-count="totalFaculty">0</h1></div>
+                        <div class="card"><p>Assigned Faculty</p><h1 data-count="facultyAssigned">0</h1></div>
+                        <div class="card"><p>Unassigned Faculty</p><h1 data-count="facultyUnassigned">0</h1></div>
+                    </div>
+
+                    <div class="box">
+                        <table class="faculty-table">
+                             <thead>
+                                <tr>
+                                    <th colspan="4">
+                                        <div class="th-flex"><span>Faculty Members</span>
+                                            <button class="add-btn" data-add="faculty">+ Add New Faculty</button>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr class="heading">
+                                    <th>Faculty ID</th>
+                                    <th>Name</th>
+                                    <th>Teaching Assignment</th>
+                                    <th class="act">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="facultyData">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- SUBJECT MANAGEMENT -->
+                <section class="page" id="subject">
+                    <h1>Subject Management</h1>
+
+                    <div class="cards">
+                        <div class="card"><p>Total Subjects</p><h1 data-count="totalSubjects">0</h1></div>
+                        <div class="card"><p>Available Subjects</p><h1 id="subjectAssigned">0</h1></div>
+                        <div class="card"><p>Unassigned Subjects</p><h1 id="subjectUnassigned">0</h1></div>
+                    </div>
+
+                    <div class="box">
+                        <table class="subject-table">
+                            <thead>
+                                <tr>
+                                    <th colspan="3">
+                                        <div class="th-flex"><span>Subject Details</span>
+                                            <button class="add-btn" data-add="subject">+ Add New Subject</button>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr class="heading">
+                                    <th>Subject Name</th>
+                                    <th>No. of Assigned Faculty</th>
+                                    <th class="act">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subjectData"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="page" id="section">
+                    <h1>Section Management</h1>
+
+                    <div class="box">
+                        <table class="section-table">
+                            <thead>
+                                <tr>
+                                    <th colspan="3">
+                                        <div class="th-flex"><span>Sections</span><button class="add-btn" data-add="section">+ Add New Section</button></div>
+                                    </th>
+                                </tr>
+                                <tr class="heading">
+                                    <th>Section Name</th>
+                                    <th>Program</th>
+                                    <th class="act">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sectionData"></tbody>
+                        </table>
+                    </div>
+                </section>
+                       
+                <!-- ROOM MANAGEMENT -->
+                <section class="page" id="room">
+                    <h1>Room Management</h1>
+
+                    <div class="box">
+                        <table class="room-table">
+                            <thead>
+                                <tr>
+                                    <th colspan="4">
+                                        <div class="th-flex"><span>Rooms</span><button class="add-btn" data-add="room">+ Add New Room</button></div>
+                                    </th>
+                                </tr>
+                                <tr class="heading">
+                                    <th>Room No.</th>
+                                    <th>Room Type</th>
+                                    <th>Room Capacity</th>
+                                    <th class="act">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="roomData"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!--  SCHEDULE  -->
+                <section class="page" id="schedule">
+                    <h1>Schedule</h1>
+
+                    <!-- today's complete list + calendar -->
+                    <div class="row">
+                        <div class="box">
+                            <table class="dashboard-table">
+                                <thead>
+                                    <tr>
+                                        <th colspan="5" class="title">Scheduled Class Today</th>
+                                    </tr>
+                                    <tr class="heading">
+                                        <th>Faculty</th>
+                                        <th>Subject</th>
+                                        <th>Section</th>
+                                        <th>Room</th>
+                                        <th>Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="schedToday"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="calendar" data-calendar>
+                            <div class="calendar-header"><h2 data-month-year></h2></div>
+                            <div class="calendar-days">
+                                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                            </div>
+                            <div class="calendar-dates" data-calendar-dates></div>
+                        </div>
+                    </div>
+
+                    <!-- complete list of all schedules -->
+                    <div class="box">
+                        <table class="complete-table">
+                            <thead>
+                                <tr>
+                                    <th colspan="7" class="title">Complete Schedule</th>
+                                </tr>
+                                <tr class="heading">
+                                    <th>Date</th>
+                                    <th>Day</th>
+                                    <th>Faculty</th>
+                                    <th>Subject</th>
+                                    <th>Section</th>
+                                    <th>Room</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="completeData"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- SCHEDULE REQUESTS (sent by faculty from request.html) -->
+                <section class="page" id="requests">
+                    <h1>Schedule Requests</h1>
+
+                    <div class="box">
+                        <table class="complete-table">
+                            <thead>
+                                <tr><th colspan="8" class="title">Requests from Faculty</th></tr>
+                                <tr class="heading">
+                                    <th>Sent</th><th>Faculty</th><th>Subject</th><th>Day</th>
+                                    <th>Time</th><th>Notes</th><th>Status</th><th class="act">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="requestData"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- REPORT MANEGEMNT -->
+                <section class="page" id="reports">
+                    <h1>Schedule Reports</h1>
+
+                    <div class="box">
+                        <table class="complete-table">
+                            <thead>
+                                <tr>
+                                    <th colspan="8" class="title">
+                                        <div class="th-flex">
+                                            <span id="reportTitle">All Added Schedules</span>
+                                            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                                                <input type="text" id="reportSearch" class="report-search" placeholder="Search Schedules">
+                                                            </div>
+                                        </div>
+                                    </th>
+                                </tr>
+                                <tr class="heading">
+                                    <th>Date</th>
+                                    <th>Faculty</th>
+                                    <th>Subject</th>
+                                    <th>Section</th>
+                                    <th>Room</th>
+                                    <th>Day</th>
+                                    <th>Time</th>
+                                    <th class="act">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportData"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+
+        <!-- create schedule form-->
+        <div class="schedule-form" id="createScheduleForm" aria-hidden="true">
+            <div class="schedule-form-cards" role="dialog" aria-modal="true" aria-labelledby="createScheduleTitle">
+                <h2 id="createScheduleTitle">Create New Schedule</h2>
+                <p>Assign a faculty member to a subject, section, room and time.</p>
+                <hr style="border: none; height: 1px; background-color: lightgray;">
+
+                <div class="schedule-form-body">
+
+                <div class="schedule-form-row single-column">
+                    <div>
+                        <label for="formFaculty">Faculty:</label>
+                        <select id="formFaculty" required>
+                            <option value="" disabled selected>Select faculty</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="schedule-form-row">
+                    <div>
+                        <label for="formSubject">Subject:</label>
+                        <select id="formSubject" required>
+                            <option value="" disabled selected>Select subject</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="formSection">Section:</label>
+                        <select id="formSection" required>
+                            <option value="" disabled selected>Select section</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="schedule-form-row">
+                    <div>
+                        <label for="formRoom">Room:</label>
+                        <select id="formRoom" required>
+                            <option value="" disabled selected>Select room</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="formDay">Day:</label>
+                        <select id="formDay" required>
+                            <option value="" disabled selected>Select day</option>
+                            <option value="Mon">Monday</option>
+                            <option value="Tue">Tuesday</option>
+                            <option value="Wed">Wednesday</option>
+                            <option value="Thu">Thursday</option>
+                            <option value="Fri">Friday</option>
+                            <option value="Sat">Saturday</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="schedule-form-row">
+                    <div>
+                        <label for="formStartTime">Start Time:</label>
+                        <input type="time" id="formStartTime" required>
+                    </div>
+
+                    <div>
+                        <label for="formEndTime">End Time:</label>
+                        <input type="time" id="formEndTime" required>
+                    </div>
+                </div>
+
+            </div>
+            
+            <p class="form-error" id="createScheduleError"></p>
+                <div class="actions">
+                    <button type="button" id="createScheduleCancel">Go back</button>
+                    <button type="button" id="createScheduleSave">Save</button>
+                </div>
+            </div>
+        </div>
+
+    </body>
+</html>

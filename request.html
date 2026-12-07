@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="logIn.css">
+    <title>Faculty Schedule Request</title>
+    <style>
+        .right-side { width: 100%; }
+        .rq-field { border-radius:5px; background-color:#13233a; border:1px solid #13233a; color:white;
+            padding:10px; width:100%; box-sizing:border-box; margin-bottom:15px; font-family:'Poppins';
+            box-shadow:0 0 5px rgba(180,180,180,.3); font-size:14px; }
+        select.rq-field option { background:#13233a; color:white; }
+        textarea.rq-field { resize:vertical; min-height:70px; }
+        .rq-row { display:flex; gap:10px; }
+        .rq-row > div { flex:1; }
+        #sendBtn { padding:10px; color:white; background:#2f7fd1; border:1px solid #2f7fd1; font-family:'Poppins';
+            display:block; width:100%; max-width:200px; margin:0 auto 10px; border-radius:5px; cursor:pointer; }
+        #sendBtn:hover { background:#114e8a; }
+        #sendBtn:disabled { opacity:.6; cursor:default; }
+        .hp { position:absolute; left:-9999px; height:0; width:0; opacity:0; }
+        input[type="time"].rq-field { color-scheme: dark; }
+    </style>
+</head>
+<body>
+    <div class="logIn-container" style="min-height:550px;">
+        <div class="right-side">
+            <div class="right-side-content" style="max-width:420px;">
+                <h2>Schedule Request</h2>
+                <p style="text-align:center;font-size:13px;color:#a6a6a6;margin-top:0;">
+                    Send your preferred class time. The admin reviews every request.
+                </p>
+                <hr style="max-width:200px;width:100%;opacity:.5;margin-bottom:20px;">
+
+                <p class="form-label">Your Name *</p>
+                <select id="faculty" class="rq-field"><option value="">Loading...</option></select>
+
+                <p class="form-label">Subject (optional)</p>
+                <select id="subject" class="rq-field"><option value="">- None -</option></select>
+
+                <p class="form-label">Preferred Day *</p>
+                <select id="day" class="rq-field">
+                    <option value="Mon">Monday</option><option value="Tue">Tuesday</option>
+                    <option value="Wed">Wednesday</option><option value="Thu">Thursday</option>
+                    <option value="Fri">Friday</option><option value="Sat">Saturday</option>
+                </select>
+
+                <div class="rq-row">
+                    <div><p class="form-label">Start *</p><input type="time" id="start" class="rq-field"></div>
+                    <div><p class="form-label">End *</p><input type="time" id="end" class="rq-field"></div>
+                </div>
+
+                <p class="form-label">Notes (optional)</p>
+                <textarea id="notes" class="rq-field" maxlength="300" placeholder="e.g. Prefer a lab room"></textarea>
+
+                <!-- Spam trap: real visitors never fill this in -->
+                <input type="text" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+                <p id="rqMessage" style="text-align:center;font-size:13px;min-height:18px;"></p>
+                <button id="sendBtn">Send Request</button>
+                <a href="logIn.html" style="display:block;text-align:center;color:#a6a6a6;font-size:12px;text-decoration:none;">Admin log in</a>
+            </div>
+        </div>
+    </div>
+    <script src="js/request.js"></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+@font-face {
+    font-family: 'Poppins';
+    src: url('fonts/Poppins-Bold.ttf');
+    font-weight: 700;
+}
+@font-face {
+    font-family: 'Poppins';
+    src: url('fonts/Poppins-Regular.ttf');
+    font-weight: 400;
+}
+@keyframes appearForward {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+body {
+   background: url(images/bg1.jpg); 
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    margin: 0;
+}
+.logIn-container {
+    display: flex;
+    background-color: #041020;
+    width: 800px;
+    max-width: 90%;
+    min-height: 650px;
+    margin: auto;
+    box-sizing: border-box;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(180, 180, 180, 0.4);
+    animation: appearForward 0.8s ease-out forwards;
+}
+
+/* Left side */
+.left-side {
+    width: 50%;
+    border-right: 1px solid rgba(180, 180, 180, 0.2);
+    
+}
+.left-side-content {
+    color: white;
+    font-family: 'Poppins';
+    padding: 50px;
+    justify-content: center;
+}
+.left-side-content h1 {
+    font-size: 25px;
+}
+.left-side-content p {
+    font-size: 16px;
+}
+#logIn-logo {
+    width: 100%;
+    max-width: 325px;
+    min-height: 275px;
+    height: auto;
+    display: block;
+    margin: 30px auto 0;
+}
+
+/* Right side */
+.right-side {
+    width: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.right-side-content {
+    font-family: 'Poppins';
+    color: white;
+    padding: 30px;
+    width: 100%;
+    max-width: 325px;
+    padding: 30px;
+    box-sizing: border-box;
+}
+.right-side-content h2 {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 22px;
+}
+.form-label {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+#email, #password {
+    border-radius: 5px;
+    background-color: #13233a;
+    border: 1px solid #13233a;
+    color: white;
+    padding: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    font-family: 'Poppins';
+    transition: all 0.4s ease;
+    box-shadow: 0 0px 5px rgba(180, 180, 180, 0.3)
+}
+#forgotPassword {
+    text-align: right;
+    font-size: 12px;
+    margin-top: -5px;
+    margin-bottom: 25px;
+    color: #a6a6a6;
+}
+#accountText {
+    text-align: center;
+    font-size: 12px;
+    margin-top: 25px;
+    margin-bottom: 10px;
+    color: #a6a6a6;
+}
+#logInbtn {
+    padding: 10px;
+    color: white;
+    background-color: #2f7fd1;
+    border: 1px solid #2f7fd1;
+    font-family: 'Poppins';
+    display: block;
+    max-width: 150px;
+    height: 40px;
+    width: 100%;
+    font-size: 14px;
+    margin: 0 auto;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+#logInbtn:hover {
+    background-color: #114e8a;
+    border-color: #114e8a;
+}
+#createAccountBtn {
+    border-radius: 5px;
+    background-color: #13233a;
+    border: 1px solid #2a3f65;
+    color: white;
+    display:block;
+    margin: 0 auto;
+    padding: 10px;
+    max-width: 250px;
+    width: 100%;
+    font-size: 14px;
+    font-family: 'Poppins';
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+#createAccountBtn:hover {
+    opacity: 2s;
+    background-color: #2f7fd1;
+    border-color: #2f7fd1;
+}
+@media screen and (max-width: 760px), screen and (max-height: 700px) {
+    .left-side {
+        display: none;
+    }
+    .right-side {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .logIn-container {
+        width: 90%;
+        min-height: 600px;
+    }
+    .right-side-content {
+        width: 100%;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+    #logIn-logo {
+        display: none;
+    }
+}
