@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="main.css">
+        <script src="js/main.js" defer></script>
+        <script src="js/common.js" defer></script>
+        <script src="js/portal.js" defer></script>
+
+        <title>Faculty Room Schedule System</title>
+    </head>
+    <body data-role="faculty">
+        <header class="topbar">
+            <button id="menuBtn" class="menu-btn" aria-label="Toggle menu" aria-expanded="true">
+                <span></span><span></span><span></span>
+            </button>
+            <strong>Faculty Room Scheduling System</strong>
+            <div class="admin">
+                <p style="font-family: 'Poppins'; font-size: 12px;">Faculty</p>
+                <img src="images/user.png" id="adminIcon" alt="">
+            </div>
+        </header>
+
+        <div class="layout">
+            <!-- Sidebar -->
+            <nav class="sidebar" id="sidebar">
+                <a href="#" class="active" data-page="mySchedules" title="Schedules"><img src="images/schedule.png" class="sidebarIcons" alt="">Schedules</a>
+                <a href="#" data-page="myRequests" title="Schedule Request"><img src="images/add.png" class="sidebarIcons" alt="">Schedule Request</a>
+
+                <hr>
+
+                <a href="logIn.html"><img src="images/logout.png" class="logOutIcon" alt="">Log out</a>
+            </nav>
+
+            <div class="backdrop" id="backdrop"></div>
+
+            <main class="content" id="content">
+                <!-- MY SCHEDULES -->
+                <section class="page active" id="mySchedules">
+                    <h1>My Schedules</h1>
+                    <p>Classes the admin has assigned to you.</p>
+
+                    <div class="box">
+                        <table class="complete-table">
+                            <thead>
+                                <tr><th colspan="5" class="title">Assigned Classes</th></tr>
+                                <tr class="heading">
+                                    <th>Day</th><th>Subject</th><th>Section</th><th>Room</th><th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mySchedData"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- SCHEDULE REQUEST -->
+                <section class="page" id="myRequests">
+                    <h1>Schedule Request</h1>
+
+                    <div class="box">
+                        <h2>New Request</h2>
+                        <p class="form-hint">Send your preferred class time. The admin reviews every request.</p>
+
+                        <div class="request-form">
+                            <div class="wide">
+                                <label for="rqSubject">Subject (optional)</label>
+                                <select id="rqSubject"><option value="">- None -</option></select>
+                            </div>
+                            <div class="wide">
+                                <label for="rqDay">Preferred Day</label>
+                                <select id="rqDay">
+                                    <option value="Mon">Monday</option>
+                                    <option value="Tue">Tuesday</option>
+                                    <option value="Wed">Wednesday</option>
+                                    <option value="Thu">Thursday</option>
+                                    <option value="Fri">Friday</option>
+                                    <option value="Sat">Saturday</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="rqStart">Start Time</label>
+                                <input type="time" id="rqStart">
+                            </div>
+                            <div>
+                                <label for="rqEnd">End Time</label>
+                                <input type="time" id="rqEnd">
+                            </div>
+                            <div class="wide">
+                                <label for="rqNotes">Notes (optional)</label>
+                                <textarea id="rqNotes" maxlength="300" placeholder="e.g. Prefer a lab room"></textarea>
+                            </div>
+                        </div>
+
+                        <p class="request-message" id="rqMessage"></p>
+                        <button type="button" class="add-btn" id="rqSend">Send Request</button>
+                    </div>
+
+                    <div class="box">
+                        <table class="complete-table">
+                            <thead>
+                                <tr><th colspan="7" class="title">My Requests</th></tr>
+                                <tr class="heading">
+                                    <th>Sent</th><th>Subject</th><th>Day</th><th>Time</th>
+                                    <th>Notes</th><th>Status</th><th class="act">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="myRequestData"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </body>
+</html>

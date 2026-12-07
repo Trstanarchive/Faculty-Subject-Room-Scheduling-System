@@ -1,13 +1,13 @@
-// js/common.js - SHARED helpers. Loaded before every page file.
-// Everyone uses these; please don't change them without telling the team.
+// Shared helpers used by every page script. This file loads before the others.
+// Tell the team before changing it.
 //
-//   App.api(url, {method, body})   -> talks to api/*.php, returns the JSON
-//   App.esc(text)                  -> makes text safe to put inside HTML
-//   App.toast(message, ok)         -> small popup message
-//   App.openForm({...})            -> add / edit popup
-//   App.createCrud({...})          -> a full management page (list, add, edit, delete)
-//   App.changed()                  -> tell every page "data changed, reload"
-//   App.fmtTime('13:30')           -> '1:30 PM'
+//   App.api(url, options)    Calls a PHP file in api/ and returns its JSON reply
+//   App.esc(text)            Makes text safe to put inside HTML
+//   App.toast(message, ok)   Shows a small message at the bottom of the screen
+//   App.openForm({...})      Opens the add / edit popup
+//   App.createCrud({...})    Builds a management page: list, add, edit and delete
+//   App.changed()            Tells every page to reload its data
+//   App.fmtTime('13:30')     Turns a 24-hour time into '1:30 PM'
 const App = (function () {
     const DAYS = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 
@@ -32,7 +32,7 @@ const App = (function () {
         try {
             return await res.json();
         } catch (e) {
-            // PHP crashed and sent HTML instead of JSON (check the PHP error log)
+            // The server sent an error page instead of JSON (check the PHP error log)
             return { success: false, message: 'Server error. Please try again.' };
         }
     }
@@ -60,9 +60,9 @@ const App = (function () {
         document.dispatchEvent(new CustomEvent('app:changed'));
     }
 
-    // Add / edit popup. Reuses the same look as the Create Schedule form.
-    // fields: [{ name, label, type: 'text'|'email'|'number'|'select', required, options: [...] }]
-    // onSave(values) must return the API result: { success, message }
+    // Opens the add / edit popup. It looks the same as the Create New Schedule popup.
+    // fields: [{ name, label, type ('text', 'email', 'number', 'time' or 'select'), required, options, default }]
+    // onSave(values) must return the server reply: { success, message }
     function openForm(cfg) {
         const values = cfg.values || {};
         const wrap = document.createElement('div');
@@ -70,11 +70,11 @@ const App = (function () {
 
         const rows = cfg.fields.map(function (f) {
             const id = 'field_' + f.name;
-            // f.default (a value or a function) is used when there is no saved value, e.g. the next room number
+            // default is used when the field has no saved value (it can be a value or a function)
             const val = values[f.name] ?? (typeof f.default === 'function' ? f.default() : f.default) ?? '';
             let input;
             if (f.type === 'select') {
-                // options can be plain strings or { value, label }
+                // each option is either plain text or { value, label }
                 const opts = f.options.map(function (o) { return typeof o === 'object' ? o : { value: o, label: o }; });
                 if (val !== '' && !opts.some(function (o) { return String(o.value) === String(val); })) {
                     opts.unshift({ value: val, label: val });
@@ -139,8 +139,8 @@ const App = (function () {
         if (first) first.focus();
     }
 
-    // A whole management page: table + Add button + Edit + Delete.
-    // cfg: { type, tbody, addBtn, singular, fields, cells(row) -> [...], nameOf(row), onLoaded(rows) }
+    // Builds a full management page: the table, the Add button, and Edit / Delete for each row.
+    // cfg: { type, tbody, addBtn, singular, fields, cells(row), nameOf(row), onLoaded(rows) }
     function createCrud(cfg) {
         const tbody = document.querySelector(cfg.tbody);
         const addBtn = document.querySelector(cfg.addBtn);
@@ -211,17 +211,26 @@ const App = (function () {
         return { reload: load };
     }
 
-    // Login guard + logout button (runs on every page that loads this file)
+    // Sends the visitor to the login page if they are not logged in, and shows the admin's name
     (async function guard() {
         try {
             const res = await fetch('api/session.php', { credentials: 'same-origin' });
             if (res.status === 401) { window.location.href = 'logIn.html'; return; }
             const data = await res.json();
+
+            // Each page says who it is for (<body data-role="admin"> or "faculty")
+            const wanted = document.body.dataset.role;
+            if (wanted && data.user && data.user.role !== wanted) {
+                window.location.href = data.user.role === 'admin' ? 'main.html' : 'faculty.html';
+                return;
+            }
+
             const name = document.querySelector('.admin p');
             if (name && data.user) name.textContent = data.user.name;
-        } catch (e) { /* offline / no PHP: leave the page as is */ }
+        } catch (e) { /* Server not reachable: leave the page as it is */ }
     })();
 
+    // Log out button: ends the session, then goes to the login page
     document.querySelectorAll('.sidebar a[href="logIn.html"]').forEach(function (a) {
         a.addEventListener('click', async function (e) {
             e.preventDefault();

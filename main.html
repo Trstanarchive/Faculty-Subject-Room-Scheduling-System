@@ -17,7 +17,7 @@
 
         <title>Faculty Room Schedule System</title>
     </head>
-    <body>
+    <body data-role="admin">
         <header class="topbar">
             <button id="menuBtn" class="menu-btn" aria-label="Toggle menu" aria-expanded="true">
                 <span></span><span></span><span></span>
@@ -31,7 +31,7 @@
         </header>
 
         <div class="layout">
-            <!-- side bar -->
+            <!-- Sidebar -->
             <nav class="sidebar" id="sidebar">
                 <a href="#" class="active" data-page="dashboard"><img src="images/dashboard.png" class="sidebarIcons" alt="">Dashboard</a>
 
@@ -62,7 +62,7 @@
                 <section class="page active" id="dashboard">
                     <h1>Dashboard</h1><p>Welcome back, Admin!</p>
 
-                    <!-- cards -->
+                    <!-- Total cards -->
                     <div class="cards">
                         <div class="card">
                             <p>Total Faculty</p><h1 data-count="totalFaculty">0</h1>
@@ -78,7 +78,7 @@
                         </div>
                     </div>
 
-                    <!-- scheduled classes today + calendar -->
+                    <!-- Today's classes and calendar -->
                     <div class="row">
                         <div class="box">
                             <table class="dashboard-table">
@@ -92,7 +92,6 @@
                                     </tr>
                                 </thead>
                                 <tbody id="dashboardTodayData">
-                                    <!-- sample data -->
                                 </tbody>
                             </table>
                         </div>
@@ -106,7 +105,7 @@
                         </div>
                     </div>
 
-                    <!-- recently added schedules (limit to 5, then full list in Schedule Reports) -->
+                    <!-- Recently added schedules (the 5 newest). "View all" opens Schedule Reports. -->
                     <div class="box">
                         <table class="recent-table">
                             <thead>
@@ -125,12 +124,11 @@
                                 </tr>
                             </thead>
                             <tbody id="recentData">
-                                <!-- sample data -->
                             </tbody>
                         </table>
                     </div>
 
-                    <!-- create new schedule button -->
+                    <!-- Create New Schedule button -->
                     <div class="float-wrap">
                         <button id="createScheduleBtn" type="button">+  <span>Create New Schedule</span></button>
                     </div>
@@ -150,7 +148,7 @@
                         <table class="faculty-table">
                              <thead>
                                 <tr>
-                                    <th colspan="4">
+                                    <th colspan="6">
                                         <div class="th-flex"><span>Faculty Members</span>
                                             <button class="add-btn" data-add="faculty">+ Add New Faculty</button>
                                         </div>
@@ -159,6 +157,8 @@
                                 <tr class="heading">
                                     <th>Faculty ID</th>
                                     <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Account</th>
                                     <th>Teaching Assignment</th>
                                     <th class="act">Actions</th>
                                 </tr>
@@ -200,6 +200,7 @@
                     </div>
                 </section>
 
+                <!-- SECTION MANAGEMENT -->
                 <section class="page" id="section">
                     <h1>Section Management</h1>
 
@@ -246,11 +247,11 @@
                     </div>
                 </section>
 
-                <!--  SCHEDULE  -->
+                <!-- SCHEDULES -->
                 <section class="page" id="schedule">
                     <h1>Schedule</h1>
 
-                    <!-- today's complete list + calendar -->
+                    <!-- Today's classes and calendar -->
                     <div class="row">
                         <div class="box">
                             <table class="dashboard-table">
@@ -279,7 +280,7 @@
                         </div>
                     </div>
 
-                    <!-- complete list of all schedules -->
+                    <!-- All schedules -->
                     <div class="box">
                         <table class="complete-table">
                             <thead>
@@ -301,7 +302,7 @@
                     </div>
                 </section>
 
-                <!-- SCHEDULE REQUESTS (sent by faculty from request.html) -->
+                <!-- SCHEDULE REQUESTS (sent by faculty from the request form) -->
                 <section class="page" id="requests">
                     <h1>Schedule Requests</h1>
 
@@ -319,7 +320,7 @@
                     </div>
                 </section>
 
-                <!-- REPORT MANEGEMNT -->
+                <!-- SCHEDULE REPORTS -->
                 <section class="page" id="reports">
                     <h1>Schedule Reports</h1>
 
@@ -355,7 +356,7 @@
             </main>
         </div>
 
-        <!-- create schedule form-->
+        <!-- Create New Schedule popup -->
         <div class="schedule-form" id="createScheduleForm" aria-hidden="true">
             <div class="schedule-form-cards" role="dialog" aria-modal="true" aria-labelledby="createScheduleTitle">
                 <h2 id="createScheduleTitle">Create New Schedule</h2>

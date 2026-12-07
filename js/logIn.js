@@ -1,4 +1,4 @@
-// Admin login page
+// Login page (admin and faculty)
 const emailInput = document.getElementById('email');
 const passInput  = document.getElementById('password');
 const loginBtn   = document.getElementById('logInbtn');

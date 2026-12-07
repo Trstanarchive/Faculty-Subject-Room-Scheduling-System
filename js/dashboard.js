@@ -1,4 +1,4 @@
-// js/dashboard.js - DASHBOARD (Admin / team lead)
+// Dashboard page: totals, today's classes and the 5 newest schedules
 (function () {
     const { api, esc, fmtTime, DAYS } = App;
     const DAY_KEYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

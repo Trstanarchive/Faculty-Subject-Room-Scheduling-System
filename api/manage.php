@@ -27,7 +27,7 @@ $id     = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 if ($method === 'GET') {
     if ($type === 'faculty') {
         $rows = $db->query("
-            SELECT f.id, f.full_name, f.email, f.department,
+            SELECT f.id, f.full_name, f.email, f.department, f.user_id,
                    COALESCE(GROUP_CONCAT(DISTINCT s.subject_code), '') AS assignments
             FROM faculty f
             LEFT JOIN schedules sc ON sc.faculty_id = f.id
@@ -53,7 +53,18 @@ if ($method === 'GET') {
 
 if ($method === 'DELETE') {
     if ($id <= 0) json_response(['success' => false, 'message' => 'Missing id.'], 422);
+
+    // A faculty member who signed up also loses their login
+    $userId = null;
+    if ($type === 'faculty') {
+        $stmt = $db->prepare('SELECT user_id FROM faculty WHERE id = ?');
+        $stmt->execute([$id]);
+        $userId = $stmt->fetchColumn();
+    }
     $db->prepare("DELETE FROM {$type} WHERE id = ?")->execute([$id]);
+    if ($userId) {
+        $db->prepare("DELETE FROM users WHERE id = ? AND role = 'faculty'")->execute([$userId]);
+    }
     json_response(['success' => true, 'message' => 'Deleted.']);
 }
 
@@ -82,6 +93,21 @@ if ($method === 'POST' || $method === 'PUT') {
         }
 
         if ($id <= 0) json_response(['success' => false, 'message' => 'Missing id.'], 422);
+
+        // Keep the login in step with the faculty record (the email is what they log in with)
+        if ($type === 'faculty') {
+            $stmt = $db->prepare('SELECT user_id FROM faculty WHERE id = ?');
+            $stmt->execute([$id]);
+            $userId = $stmt->fetchColumn();
+            if ($userId) {
+                if ($values['email'] === null) {
+                    json_response(['success' => false, 'message' => 'A faculty member with a login needs an email.'], 422);
+                }
+                $db->prepare('UPDATE users SET full_name = ?, email = ? WHERE id = ?')
+                   ->execute([$values['full_name'], strtolower($values['email']), $userId]);
+            }
+        }
+
         $set = implode(',', array_map(fn($c) => "$c = ?", $cfg['cols']));
         $params = array_values($values);
         $params[] = $id;

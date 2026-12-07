@@ -1,4 +1,4 @@
-// js/section.js - SECTION MANAGEMENT (Person 2)
+// Section Management page
 (function () {
     const { esc, createCrud } = App;
 

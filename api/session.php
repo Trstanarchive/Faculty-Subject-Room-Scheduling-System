@@ -1,5 +1,5 @@
 <?php
-// Returns the logged-in admin. Pages use this to check that someone is logged in
+// Returns the logged-in user (admin or faculty). Pages use this to check the login and the role
 declare(strict_types=1);
 require __DIR__ . '/db.php';
 

@@ -1,436 +1,688 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="main.css">
-        <script src="js/main.js" defer></script>
-        <script src="js/common.js" defer></script>
-        <script src="js/faculty.js" defer></script>
-        <script src="js/subject.js" defer></script>
-        <script src="js/section.js" defer></script>
-        <script src="js/room.js" defer></script>
-        <script src="js/dashboard.js" defer></script>
-        <script src="js/schedule.js" defer></script>
-        <script src="js/requests.js" defer></script>
-        <script src="js/reports.js" defer></script>
+* {
+    box-sizing: border-box;
+}
+:root {
+    --bg: #041020;
+    --panel: rgba(19, 35, 58, .65);
+    --blue: #114e8a;
+    --line: rgba(255, 255, 255, .12);
+    --mut: #b8c7d8;
+    --txt: #e6edf5;
+}
+@font-face {
+    font-family: 'Poppins';
+    src: url('fonts/Poppins-Bold.ttf');
+    font-weight: 700;
+}
+@font-face {
+    font-family: 'Poppins';
+    src: url('fonts/Poppins-Regular.ttf');
+    font-weight: 400;
+}
+@keyframes pageFade {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--txt);
+    font-family: 'Poppins', system-ui, sans-serif;
+}
+/* Top bar */
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 60px;
+    padding: 1rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+}
+.topbar strong {
+    font-size: 14px;
+}
+.admin {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+}
+.admin p { margin: 0; }
+#adminIcon {
+    width: 20px;
+    height: 20px;
+    filter: invert(1);
+    cursor: pointer;
+}
+.menu-btn {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 38px;
+    height: 38px;
+    padding: 0 9px;
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.menu-btn span {
+    height: 2px;
+    background: var(--txt);
+    border-radius: 2px;
+}
+.menu-btn:hover {
+    background: rgba(255, 255, 255, .08);
+}
+/* Page layout */
+.layout {
+    display: flex;
+    height: calc(100vh - 60px);
+    overflow: hidden;
+    position: relative;
+}
+/* Sidebar */
+.sidebar {
+    width: 275px;
+    flex-shrink: 0;
+    height: 100%;
+    overflow: auto;
+    padding: 1.5rem;
+    background: var(--bg);
+    border-right: 1px solid var(--line);
+    font-size: 14px;
+    white-space: nowrap;
+    transition: width .25s, padding .25s;
+}
+.sidebar.collapsed {
+    width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    border-right: 0;
+}
+.sidebar h4 {
+    font-size: 12px;
+    color: var(--mut);
+    margin: 18px 0 8px;
+}
+.sidebar hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 20px 0;
+}
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: .65rem .9rem;
+    margin-bottom: .25rem;
+    color: var(--mut);
+    text-decoration: none;
+    border-radius: 6px;
+    transition: all .3s;
+}
+.sidebar a:hover,
+.sidebar a.active {
+    background: var(--blue);
+    color: #fff;
+}
+.sidebarIcons {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: invert(1);
+}
+.logOutIcon {
+    width: 20px;
+    height: 15px;
+    filter: invert(1);
+}
+/* Pages (only the active one shows) */
+.page { display: none; }
+.page.active {
+    display: block;
+    animation: pageFade .4s ease-out;
+}
+/* Main content area */
+.content {
+    flex: 1;
+    min-width: 0;
+    padding: 1.3rem;
+    height: 100%;
+    overflow-y: auto;
+}
+.content p {
+    font-size: 14px;
+}
+/* Cards */
+.cards {
+    display: grid;
+    gap: 30px;
+    grid-template-columns: repeat(4, 1fr);
+}
+.card {
+    min-width: 0;
+    min-height: 100px;
+    padding: 10px;
+    text-align: center;
+    font-size: 10px;
+    background: var(--panel);
+    border: 1px solid rgba(120, 180, 230, .35);
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, .2),inset 0 0 10px rgba(100, 170, 230, .08);
+}
+.card h1 { margin: 8px 0; }
+.row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 30px;
+    align-items: start;
+}
+.row .box {
+    grid-column: span 3;
+    min-width: 0;
+}
+.row .calendar { grid-column: 4; }
+.box {
+    margin-top: 30px;
+    padding: 30px;
+    background: var(--panel);
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, .2), inset 0 0 10px rgba(100, 170, 230, .08);
+    overflow-x: auto;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+th, td {
+    padding: 12px 16px;
+    font-size: 12px;
+}
+.title, .table-title {
+    padding: 0 0 16px;
+    font-size: 16px;
+    font-weight: 700;
+}
+.heading th, .headings th { background: var(--blue); }
+.heading th:first-child, .headings th:first-child { border-top-left-radius: 8px; }
+.heading th:last-child, .headings th:last-child { border-top-right-radius: 8px; }
+td { border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.th-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+.th-flex span {
+    font-size: 16px;
+    font-weight: 600;
+}
+.act { text-align: center; }
+/* Table buttons */
+.add-btn {
+    padding: 12px 20px;
+    background: rgba(19, 35, 58, .9);
+    border: 1px solid rgba(120, 180, 230, .35);
+    border-radius: 25px;
+    color: #fff;
+    font: 13px 'Poppins', sans-serif;
+    cursor: pointer;
+    transition: all .3s;
+}
+.add-btn:hover { background: #1765ad; }
+.view-all {
+    background: none;
+    border: 0;
+    color: #fff;
+    font: 12px 'Poppins', sans-serif;
+    cursor: pointer;
+}
+.view-all:hover {
+    text-decoration: underline;
+}
+/* Dashboard table */
+.dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+.dashboard-table th, .dashboard-table td {
+    width: 20%;
+    text-align: left;
+    font-size: 12px;
+}
+.dashboard-table .table-title {
+    padding: 0 0 16px;
+    font-size: 16px;
+    font-weight: 700;
+}
+.dashboard-table .heading th { background: var(--blue); }
+.dashboard-table td { border-bottom: 1px solid rgba(255, 255, 255, .08); }
+/* Recently added schedules table */
+.recent-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+.recent-table th, .recent-table td {
+    padding: 12px 16px;
+    font-size: 12px;
+}
+.recent-table .table-title {
+    padding: 0 0 16px;
+    font-size: 16px;
+    font-weight: 700;
+}
+.recent-table .headings th { background: var(--blue); }
+.recent-table td { border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.faculty-table, .subject-table, .section-table, .room-table, .complete-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+.faculty-table th, .subject-table th, .section-table th, .room-table th, .complete-table th { font-size: 12px; }
+.faculty-table td, .subject-table td, .section-table td, .room-table td, .complete-table td {
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+    font-size: 12px;
+}
+.faculty-table .heading th, .subject-table .heading th, .section-table .heading th, .room-table .heading th, .complete-table .heading th { background: var(--blue); }
+.faculty-table th:first-child, .subject-table th:first-child, .section-table th:first-child, .room-table th:first-child, .complete-table th:first-child { border-top-left-radius: 8px; }
+.faculty-table th:last-child, .subject-table th:last-child, .section-table th:last-child, .room-table th:last-child, .complete-table th:last-child { border-top-right-radius: 8px; }
+.complete-table th, .complete-table td { width: auto; }
+.empty-row td {
+    text-align: center;
+    color: var(--mut);
+}
+/* Calendar */
+.calendar {
+    width: 100%;
+    margin-top: 30px;
+    padding: 16px;
+    background: var(--panel);
+    border: 1px solid rgba(120, 180, 230, .35);
+    border-radius: 15px;
+}
+.calendar-header { margin-bottom: 15px; }
+.calendar-header h2 {
+    margin: 0;
+    text-align: center;
+    font-size: 16px;
+}
+.calendar-days, .calendar-dates {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    gap: 4px;
+}
+.calendar-days span {
+    color: var(--mut);
+    font-size: 11px;
+    padding: 8px 0;
+}
+.calendar-dates div {
+    padding: 8px 0;
+    font-size: 12px;
+    border-radius: 8px;
+}
+.calendar-dates .empty {
+    cursor: default;
+}
+.calendar-dates .today {
+    background: #3478c5;
+    font-weight: 700;
+}
+/* Create New Schedule button */
+.float-wrap {
+    position: sticky;
+    bottom: 30px;
+    width: fit-content;
+    margin: 30px 0 0 auto;
+    z-index: 50;
+}
+#createScheduleBtn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 22px;
+    background: var(--blue);
+    border: 1px solid var(--blue);
+    border-radius: 25px;
+    color: #fff;
+    font: 14px 'Poppins', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .45), 0 0 18px rgba(47, 127, 209, .35);
+}
+#createScheduleBtn:hover {
+    background: #1763ad;
+}
+/* Create New Schedule popup */
+.schedule-form {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, .6);
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s, visibility .25s;
+}
+.schedule-form.active {
+    opacity: 1;
+    visibility: visible;
+}
+.schedule-form-cards {
+    width: 100%;
+    max-width: 560px;
+    max-height: 100%;
+    overflow-y: auto;
+    padding: 30px 30px 22px;
+    background: #0d1b30;
+    border: 1px solid rgba(120, 180, 230, .35);
+    border-radius: 28px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .5);
+    transform: scale(.96);
+    transition: transform .25s;
+}
+.schedule-form.active .schedule-form-cards {
+    transform: scale(1);
+}
+.schedule-form-cards h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 400;
+    text-align: center;
+}
+.schedule-form-cards p {
+    margin: 6px 0 20px;
+    font-size: 12px;
+    color: var(--mut);
+    text-align: center;
+}
+.schedule-form-cards hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+}
+/* Popup form fields */
+.schedule-form-body {
+    margin-top: 10px;
+}
+.schedule-form-row {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+.schedule-form-row.single-column {
+    grid-template-columns: 1fr;
+}
+.schedule-form-body label {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 10px;
+    color: var(--mut);
+}
+.schedule-form-body input, .schedule-form-body select {
+    width: 100%;
+    padding: 12px 14px;
+    font: 13px 'Poppins', sans-serif;
+    color: #fff;
+    background: var(--bg);
+    border: 1px solid rgba(255, 255, 255, .15);
+    border-radius: 10px;
+    color-scheme: dark;
+    outline: none;
+}
+.schedule-form-body select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 40px;
+    cursor: pointer;
 
-        <title>Faculty Room Schedule System</title>
-    </head>
-    <body>
-        <header class="topbar">
-            <button id="menuBtn" class="menu-btn" aria-label="Toggle menu" aria-expanded="true">
-                <span></span><span></span><span></span>
-            </button>
-            <strong>Faculty Room Scheduling System</strong>
-            <div class="admin">
-                <p style="font-family: 'Poppins'; font-size: 12px;">Admin</p>
-                <img src="images/user.png" id="adminIcon" alt="">
-            </div>
-            
-        </header>
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b8c7d8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+.schedule-form-body select option {
+    background: #13233a;
+    color: #fff;
+}
+.schedule-form-body input:hover, .schedule-form-body select:hover {
+    border-color: rgba(52, 127, 209, .7);
+}
+.schedule-form-body input:focus, .schedule-form-body select:focus {
+    border-color: #2f7fd1;
+    box-shadow: 0 0 0 2px rgba(47, 127, 209, .15);
+}
+.schedule-form-row input[type="time"] {
+    cursor: pointer;
+    color-scheme: dark;
+}
+/* Save and Go back buttons */
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 15px;
+}
+.actions button {
+    padding: 10px 18px;
+    background: none;
+    border: 0;
+    border-radius: 20px;
+    color: #fff;
+    font: 500 14px 'Poppins', sans-serif;
+    cursor: pointer;
+}
+.actions button:hover { background: rgba(144, 182, 243, .14); }
+body.no-scroll .content { overflow: hidden; }
 
-        <div class="layout">
-            <!-- Sidebar -->
-            <nav class="sidebar" id="sidebar">
-                <a href="#" class="active" data-page="dashboard"><img src="images/dashboard.png" class="sidebarIcons" alt="">Dashboard</a>
+/* Scrollbar */
+.content::-webkit-scrollbar { width: 10px; }
+.content::-webkit-scrollbar-track {
+    background: var(--bg);
+    border-radius: 8px;
+}
+.content::-webkit-scrollbar-thumb {
+    background: #0b2649;
+    border-radius: 8px;
+}
+.backdrop { display: none; }
 
-                <hr style="margin-top: 20px; margin-bottom: 20px;">
+/* Phone and tablet layout */
+@media (max-width: 768px) {
+    .sidebar,.sidebar.collapsed {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 260px;
+        padding: 1.5rem;
+        border-right: 1px solid var(--line);
+        z-index: 100;
+        transition: transform .25s;
+    }
+    .sidebar.collapsed {  transform: translateX(-100%); }
+    .sidebar:not(.collapsed) + .backdrop {
+        display: block;
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, .55);
+        z-index: 90;
+    }
+    .content {
+        padding: 1rem;
+    }
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+    .row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+    .row .box,.row .calendar { grid-column: 1; }
+    .box { padding: 14px 8px; }
+    th, td {
+        padding: 8px 4px;
+        font-size: 10px;
+    }
+    .dashboard-table th, .dashboard-table td, .recent-table th, .recent-table td {
+        font-size: 10px;
+        padding: 8px 4px;
+    }
+    .schedule-form-cards {
+        padding: 22px 18px 16px;
+        border-radius: 22px;
+    }
+    .schedule-form-row {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+    .schedule-form-cards h2 { font-size: 21px; }
+    .th-flex { 
+        flex-wrap: wrap;
+    }
+}
+@media (max-width: 480px) {
+    .topbar { gap: 10px; }
+    .topbar strong { font-size: 11px; }
+    .admin { gap: 5px; }
+    .cards { gap: 10px; }
+    .card { min-height: 85px; }
+    .card h1 { font-size: 22px; }
+    .calendar { padding: 12px; }
+    .add-btn {
+        padding: 9px 12px;
+        font-size: 11px;
+    }
+    .schedule-form {
+        padding: 12px;
+    }
+}
+/* Popup error text, icon buttons and toast message (used by js/common.js) */
+.icon-btn { background: none; border: 0; padding: 4px 8px; cursor: pointer; }
+.icon-btn img { width: 18px; height: 18px; vertical-align: middle; }
+.icon-btn:hover { opacity: .7; }
+.schedule-form-cards p.form-error { margin: 14px 0 0; min-height: 16px; color: #ff6b6b; }
+.toast {
+    position: fixed; left: 50%; bottom: 30px; z-index: 2000;
+    transform: translate(-50%, 20px); opacity: 0;
+    padding: 12px 22px; border-radius: 25px;
+    background: #1765ad; color: #fff; font: 13px 'Poppins', sans-serif;
+    transition: opacity .3s, transform .3s;
+}
+.toast.bad { background: #b83a3a; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-                <h4>MANAGEMENT</h4>
-                <a href="#" data-page="faculty" title="Faculty Management"><img src="images/faculty.png" class="sidebarIcons" alt="">Faculty Management</a>
-                <a href="#" data-page="subject" title="Subject Management"><img src="images/subject.png" class="sidebarIcons" alt="">Subject Management</a>
-                <a href="#" data-page="section" title="Section Management"><img src="images/faculty(2).png" class="sidebarIcons" alt="">Section Management</a>
-                <a href="#" data-page="room" title="Room Management"><img src="images/room.png" class="sidebarIcons" alt="">Room Management</a>
+/* Schedule Requests page */
+.mini-btn {
+    margin: 0 3px; padding: 6px 12px;
+    background: rgba(19, 35, 58, .9); border: 1px solid rgba(120, 180, 230, .35);
+    border-radius: 20px; color: #fff; font: 11px 'Poppins', sans-serif; cursor: pointer;
+}
+.mini-btn:hover { background: #1765ad; }
+.mini-btn.bad:hover { background: #b83a3a; }
+.status-pending { color: #f0c05a; text-transform: capitalize; }
+.status-approved { color: #5ad08a; text-transform: capitalize; }
+.status-rejected { color: #ff6b6b; text-transform: capitalize; }
 
-                <h4>SCHEDULING</h4>
-                <a href="#" data-page="schedule" title="Schedules"><img src="images/schedule.png" class="sidebarIcons" alt="">Schedules</a>
-                <a href="#" data-page="requests" title="Schedule Requests"><img src="images/add.png" class="sidebarIcons" alt="">Schedule Requests</a>
+/* Schedule Reports page */
+input.report-search {
+    width: 280px;
+    max-width: 100%;
+    padding: 10px 14px 10px 38px;
+    background: #0a1a30 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b8c7d8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center;
+    border: 1px solid rgba(120, 180, 230, .25);
+    border-radius: 8px;
+    color: #e6edf5;
+    font: 400 12px 'Poppins', sans-serif;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+input.report-search::placeholder { color: #7f93a8; }
+input.report-search:hover { border-color: rgba(120, 180, 230, .5); }
+input.report-search:focus {
+    border-color: #2f7fd1;
+    box-shadow: 0 0 0 2px rgba(47, 127, 209, .2);
+}
 
-                <h4>REPORT</h4>
-                <a href="#" data-page="reports" title="Schedule Reports"><img src="images/report.png" class="sidebarIcons" alt="">Schedule Reports</a>
-
-                <hr>
-
-                <a href="logIn.html"><img src="images/logout.png" class="logOutIcon" alt="">Log out</a>
-            </nav>
-
-            <div class="backdrop" id="backdrop"></div>
-
-            <main class="content" id="content">
-                <!-- DASHBOARD -->
-                <section class="page active" id="dashboard">
-                    <h1>Dashboard</h1><p>Welcome back, Admin!</p>
-
-                    <!-- Total cards -->
-                    <div class="cards">
-                        <div class="card">
-                            <p>Total Faculty</p><h1 data-count="totalFaculty">0</h1>
-                        </div>
-                        <div class="card">
-                            <p>Total Subjects</p><h1 data-count="totalSubjects">0</h1>
-                        </div>
-                        <div class="card">
-                            <p>Total Sections</p><h1 data-count="totalSections">0</h1>
-                        </div>
-                        <div class="card">
-                            <p>Total Rooms</p><h1 data-count="totalRooms">0</h1>
-                        </div>
-                    </div>
-
-                    <!-- Today's classes and calendar -->
-                    <div class="row">
-                        <div class="box">
-                            <table class="dashboard-table">
-                                <thead>
-                                    <tr>
-                                        <th colspan="4" class="table-title">Scheduled Class</th>
-                                        <td style="text-align: right;"><button class="view-all" data-goto="schedule">View all →</button></td>
-                                    </tr>
-                                    <tr class="heading">
-                                        <th>Faculty</th><th>Subject</th><th>Section</th><th>Room</th><th>Time</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="dashboardTodayData">
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div class="calendar" data-calendar>
-                            <div class="calendar-header"><h2 data-month-year></h2></div>
-                            <div class="calendar-days">
-                                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
-                            </div>
-                            <div class="calendar-dates" data-calendar-dates></div>
-                        </div>
-                    </div>
-
-                    <!-- Recently added schedules (the 5 newest). "View all" opens Schedule Reports. -->
-                    <div class="box">
-                        <table class="recent-table">
-                            <thead>
-                                <tr>
-                                    <th colspan="6" class="table-title">Recently Added Schedules</th>
-                                    <td style="text-align: right; border-bottom: 0;"><button class="view-all" data-goto="reports">View all →</button></td>
-                                </tr>
-                                <tr class="headings">
-                                    <th>Date</th>
-                                    <th>Faculty</th>
-                                    <th>Subject</th>
-                                    <th>Section</th>
-                                    <th>Room</th>
-                                    <th>Day</th>
-                                    <th>Time</th>
-                                </tr>
-                            </thead>
-                            <tbody id="recentData">
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Create New Schedule button -->
-                    <div class="float-wrap">
-                        <button id="createScheduleBtn" type="button">+  <span>Create New Schedule</span></button>
-                    </div>
-                </section>
-
-                <!-- FACULTY MANAGEMENT -->
-                <section class="page" id="faculty">
-                    <h1>Faculty Management</h1>
-
-                    <div class="cards">
-                        <div class="card"><p>Total Faculty</p><h1 data-count="totalFaculty">0</h1></div>
-                        <div class="card"><p>Assigned Faculty</p><h1 data-count="facultyAssigned">0</h1></div>
-                        <div class="card"><p>Unassigned Faculty</p><h1 data-count="facultyUnassigned">0</h1></div>
-                    </div>
-
-                    <div class="box">
-                        <table class="faculty-table">
-                             <thead>
-                                <tr>
-                                    <th colspan="4">
-                                        <div class="th-flex"><span>Faculty Members</span>
-                                            <button class="add-btn" data-add="faculty">+ Add New Faculty</button>
-                                        </div>
-                                    </th>
-                                </tr>
-                                <tr class="heading">
-                                    <th>Faculty ID</th>
-                                    <th>Name</th>
-                                    <th>Teaching Assignment</th>
-                                    <th class="act">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="facultyData">
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- SUBJECT MANAGEMENT -->
-                <section class="page" id="subject">
-                    <h1>Subject Management</h1>
-
-                    <div class="cards">
-                        <div class="card"><p>Total Subjects</p><h1 data-count="totalSubjects">0</h1></div>
-                        <div class="card"><p>Available Subjects</p><h1 id="subjectAssigned">0</h1></div>
-                        <div class="card"><p>Unassigned Subjects</p><h1 id="subjectUnassigned">0</h1></div>
-                    </div>
-
-                    <div class="box">
-                        <table class="subject-table">
-                            <thead>
-                                <tr>
-                                    <th colspan="3">
-                                        <div class="th-flex"><span>Subject Details</span>
-                                            <button class="add-btn" data-add="subject">+ Add New Subject</button>
-                                        </div>
-                                    </th>
-                                </tr>
-                                <tr class="heading">
-                                    <th>Subject Name</th>
-                                    <th>No. of Assigned Faculty</th>
-                                    <th class="act">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="subjectData"></tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- SECTION MANAGEMENT -->
-                <section class="page" id="section">
-                    <h1>Section Management</h1>
-
-                    <div class="box">
-                        <table class="section-table">
-                            <thead>
-                                <tr>
-                                    <th colspan="3">
-                                        <div class="th-flex"><span>Sections</span><button class="add-btn" data-add="section">+ Add New Section</button></div>
-                                    </th>
-                                </tr>
-                                <tr class="heading">
-                                    <th>Section Name</th>
-                                    <th>Program</th>
-                                    <th class="act">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="sectionData"></tbody>
-                        </table>
-                    </div>
-                </section>
-                       
-                <!-- ROOM MANAGEMENT -->
-                <section class="page" id="room">
-                    <h1>Room Management</h1>
-
-                    <div class="box">
-                        <table class="room-table">
-                            <thead>
-                                <tr>
-                                    <th colspan="4">
-                                        <div class="th-flex"><span>Rooms</span><button class="add-btn" data-add="room">+ Add New Room</button></div>
-                                    </th>
-                                </tr>
-                                <tr class="heading">
-                                    <th>Room No.</th>
-                                    <th>Room Type</th>
-                                    <th>Room Capacity</th>
-                                    <th class="act">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="roomData"></tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- SCHEDULES -->
-                <section class="page" id="schedule">
-                    <h1>Schedule</h1>
-
-                    <!-- Today's classes and calendar -->
-                    <div class="row">
-                        <div class="box">
-                            <table class="dashboard-table">
-                                <thead>
-                                    <tr>
-                                        <th colspan="5" class="title">Scheduled Class Today</th>
-                                    </tr>
-                                    <tr class="heading">
-                                        <th>Faculty</th>
-                                        <th>Subject</th>
-                                        <th>Section</th>
-                                        <th>Room</th>
-                                        <th>Time</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="schedToday"></tbody>
-                            </table>
-                        </div>
-
-                        <div class="calendar" data-calendar>
-                            <div class="calendar-header"><h2 data-month-year></h2></div>
-                            <div class="calendar-days">
-                                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
-                            </div>
-                            <div class="calendar-dates" data-calendar-dates></div>
-                        </div>
-                    </div>
-
-                    <!-- All schedules -->
-                    <div class="box">
-                        <table class="complete-table">
-                            <thead>
-                                <tr>
-                                    <th colspan="7" class="title">Complete Schedule</th>
-                                </tr>
-                                <tr class="heading">
-                                    <th>Date</th>
-                                    <th>Day</th>
-                                    <th>Faculty</th>
-                                    <th>Subject</th>
-                                    <th>Section</th>
-                                    <th>Room</th>
-                                    <th>Time</th>
-                                </tr>
-                            </thead>
-                            <tbody id="completeData"></tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- SCHEDULE REQUESTS (sent by faculty from the request form) -->
-                <section class="page" id="requests">
-                    <h1>Schedule Requests</h1>
-
-                    <div class="box">
-                        <table class="complete-table">
-                            <thead>
-                                <tr><th colspan="8" class="title">Requests from Faculty</th></tr>
-                                <tr class="heading">
-                                    <th>Sent</th><th>Faculty</th><th>Subject</th><th>Day</th>
-                                    <th>Time</th><th>Notes</th><th>Status</th><th class="act">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="requestData"></tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- SCHEDULE REPORTS -->
-                <section class="page" id="reports">
-                    <h1>Schedule Reports</h1>
-
-                    <div class="box">
-                        <table class="complete-table">
-                            <thead>
-                                <tr>
-                                    <th colspan="8" class="title">
-                                        <div class="th-flex">
-                                            <span id="reportTitle">All Added Schedules</span>
-                                            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-                                                <input type="text" id="reportSearch" class="report-search" placeholder="Search Schedules">
-                                                            </div>
-                                        </div>
-                                    </th>
-                                </tr>
-                                <tr class="heading">
-                                    <th>Date</th>
-                                    <th>Faculty</th>
-                                    <th>Subject</th>
-                                    <th>Section</th>
-                                    <th>Room</th>
-                                    <th>Day</th>
-                                    <th>Time</th>
-                                    <th class="act">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="reportData"></tbody>
-                        </table>
-                    </div>
-                </section>
-
-            </main>
-        </div>
-
-        <!-- Create New Schedule popup -->
-        <div class="schedule-form" id="createScheduleForm" aria-hidden="true">
-            <div class="schedule-form-cards" role="dialog" aria-modal="true" aria-labelledby="createScheduleTitle">
-                <h2 id="createScheduleTitle">Create New Schedule</h2>
-                <p>Assign a faculty member to a subject, section, room and time.</p>
-                <hr style="border: none; height: 1px; background-color: lightgray;">
-
-                <div class="schedule-form-body">
-
-                <div class="schedule-form-row single-column">
-                    <div>
-                        <label for="formFaculty">Faculty:</label>
-                        <select id="formFaculty" required>
-                            <option value="" disabled selected>Select faculty</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="schedule-form-row">
-                    <div>
-                        <label for="formSubject">Subject:</label>
-                        <select id="formSubject" required>
-                            <option value="" disabled selected>Select subject</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label for="formSection">Section:</label>
-                        <select id="formSection" required>
-                            <option value="" disabled selected>Select section</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="schedule-form-row">
-                    <div>
-                        <label for="formRoom">Room:</label>
-                        <select id="formRoom" required>
-                            <option value="" disabled selected>Select room</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label for="formDay">Day:</label>
-                        <select id="formDay" required>
-                            <option value="" disabled selected>Select day</option>
-                            <option value="Mon">Monday</option>
-                            <option value="Tue">Tuesday</option>
-                            <option value="Wed">Wednesday</option>
-                            <option value="Thu">Thursday</option>
-                            <option value="Fri">Friday</option>
-                            <option value="Sat">Saturday</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="schedule-form-row">
-                    <div>
-                        <label for="formStartTime">Start Time:</label>
-                        <input type="time" id="formStartTime" required>
-                    </div>
-
-                    <div>
-                        <label for="formEndTime">End Time:</label>
-                        <input type="time" id="formEndTime" required>
-                    </div>
-                </div>
-
-            </div>
-            
-            <p class="form-error" id="createScheduleError"></p>
-                <div class="actions">
-                    <button type="button" id="createScheduleCancel">Go back</button>
-                    <button type="button" id="createScheduleSave">Save</button>
-                </div>
-            </div>
-        </div>
-
-    </body>
-</html>
+/* Faculty page: request form */
+.box h2 {
+    margin: 0;
+    font-size: 16px;
+}
+.form-hint {
+    margin: 6px 0 0;
+    color: var(--mut);
+}
+.request-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 20px 0;
+}
+.request-form .wide { grid-column: 1 / -1; }
+.request-form label {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 10px;
+    color: var(--mut);
+}
+.request-form input, .request-form select, .request-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    font: 13px 'Poppins', sans-serif;
+    color: #fff;
+    background: var(--bg);
+    border: 1px solid rgba(255, 255, 255, .15);
+    border-radius: 10px;
+    color-scheme: dark;
+    outline: none;
+}
+.request-form textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+.request-form select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 40px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b8c7d8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+.request-form select option {
+    background: #13233a;
+    color: #fff;
+}
+.request-form input:focus, .request-form select:focus, .request-form textarea:focus {
+    border-color: #2f7fd1;
+    box-shadow: 0 0 0 2px rgba(47, 127, 209, .15);
+}
+.request-message {
+    min-height: 18px;
+    margin: 0 0 12px;
+    font-size: 13px;
+}
+@media (max-width: 768px) {
+    .request-form { grid-template-columns: 1fr; }
+}

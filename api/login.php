@@ -1,5 +1,5 @@
 <?php
-// Admin login
+// Login for the admin and for faculty members
 declare(strict_types=1);
 require __DIR__ . '/db.php';
 
@@ -28,8 +28,7 @@ if ((int)$stmt->fetchColumn() >= 5) {
     json_response(['success' => false, 'message' => 'Too many failed attempts. Try again in 15 minutes.'], 429);
 }
 
-// Only admin accounts can log in
-$stmt = $db->prepare("SELECT id, full_name, password_hash, role FROM users WHERE email = ? AND role = 'admin'");
+$stmt = $db->prepare('SELECT id, full_name, password_hash, role FROM users WHERE email = ?');
 $stmt->execute([$email]);
 $user = $stmt->fetch();
 
@@ -40,6 +39,11 @@ if (!$user || !password_verify($password, $user['password_hash'])) {
 
 $db->prepare('DELETE FROM login_attempts WHERE email = ?')->execute([$email]);
 
+// Make sure a faculty member is listed in Faculty Management
+if ($user['role'] === 'faculty') {
+    link_faculty_record($db, (int)$user['id'], $user['full_name'], $email);
+}
+
 session_regenerate_id(true);
 $_SESSION['user_id']   = $user['id'];
 $_SESSION['full_name'] = $user['full_name'];
@@ -48,5 +52,5 @@ $_SESSION['role']      = $user['role'];
 json_response([
     'success'  => true,
     'message'  => 'Login successful.',
-    'redirect' => 'main.html',
+    'redirect' => $user['role'] === 'admin' ? 'main.html' : 'faculty.html',
 ]);

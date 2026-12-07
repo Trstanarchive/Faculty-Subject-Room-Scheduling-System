@@ -13,7 +13,9 @@
             { name: 'department', label: 'Department' },
         ],
         // One entry per table column. The Actions column is added automatically.
-        cells: function (r) { return [esc(r.id), esc(r.full_name), esc(r.assignments || '—')]; },
+        cells: function (r) {
+            return [esc(r.id), esc(r.full_name), esc(r.email || '—'), r.user_id ? 'Registered' : 'No account', esc(r.assignments || '—')];
+        },
         nameOf: function (r) { return r.full_name; },
         onLoaded: function (rows) {
             const assigned = rows.filter(function (r) { return r.assignments; }).length;

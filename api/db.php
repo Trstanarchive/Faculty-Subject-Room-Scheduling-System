@@ -1,5 +1,5 @@
 <?php
-// Database connection, table setup, the default admin account and the admin check
+// Database connection, table setup, the default admin account and the login checks
 declare(strict_types=1);
 
 session_set_cookie_params([
@@ -26,6 +26,45 @@ function require_admin(): void {
     }
 }
 
+// Stops the request unless a faculty member is logged in
+function require_faculty(): void {
+    if (empty($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'faculty') {
+        json_response(['success' => false, 'message' => 'Not authorized.'], 401);
+    }
+}
+
+// Finds the Faculty Management record that belongs to a login, and creates it if it is missing.
+// This is how a faculty member who signs up appears in the admin's Faculty Management list.
+function link_faculty_record(PDO $db, int $userId, string $name, string $email): int {
+    $stmt = $db->prepare('SELECT id FROM faculty WHERE user_id = ?');
+    $stmt->execute([$userId]);
+    $id = $stmt->fetchColumn();
+    if ($id) return (int)$id;
+
+    // The admin may have added this person already, so match them by email
+    $stmt = $db->prepare('SELECT id FROM faculty WHERE user_id IS NULL AND lower(email) = lower(?)');
+    $stmt->execute([$email]);
+    $id = $stmt->fetchColumn();
+    if ($id) {
+        $db->prepare('UPDATE faculty SET user_id = ? WHERE id = ?')->execute([$userId, $id]);
+        return (int)$id;
+    }
+
+    $db->prepare('INSERT INTO faculty (full_name, email, user_id) VALUES (?,?,?)')->execute([$name, $email, $userId]);
+    return (int)$db->lastInsertId();
+}
+
+// The faculty record of the logged-in faculty member (used by the faculty pages)
+function current_faculty_id(PDO $db): int {
+    $stmt = $db->prepare('SELECT full_name, email FROM users WHERE id = ?');
+    $stmt->execute([$_SESSION['user_id']]);
+    $user = $stmt->fetch();
+    if (!$user) {
+        json_response(['success' => false, 'message' => 'Not authorized.'], 401);
+    }
+    return link_faculty_record($db, (int)$_SESSION['user_id'], $user['full_name'], $user['email']);
+}
+
 function getDB(): PDO {
     static $pdo = null;
     if ($pdo) return $pdo;
@@ -43,7 +82,7 @@ function getDB(): PDO {
 }
 
 function initSchema(PDO $pdo): void {
-    // users: system accounts (only the admin). Faculty members are not users.
+    // users: logins. One admin, plus faculty members who sign up.
     $pdo->exec("
     CREATE TABLE IF NOT EXISTS users (
         id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -69,6 +108,7 @@ function initSchema(PDO $pdo): void {
         full_name  TEXT NOT NULL,
         email      TEXT,
         department TEXT,
+        user_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
         created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
@@ -133,6 +173,13 @@ function initSchema(PDO $pdo): void {
         attempted_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
     ");
+
+    // Databases made before faculty logins existed need the user_id column added
+    $cols = array_column($pdo->query('PRAGMA table_info(faculty)')->fetchAll(), 'name');
+    if (!in_array('user_id', $cols, true)) {
+        $pdo->exec('ALTER TABLE faculty ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE SET NULL');
+    }
+    $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_faculty_user ON faculty(user_id)');
 
     // Create the default admin account if there is none
     $admins = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn();
