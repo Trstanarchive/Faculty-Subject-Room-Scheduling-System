@@ -1,9 +1,9 @@
-// js/room.js - ROOM MANAGEMENT (Person 2)
+// Room Management page
 (function () {
     const { esc, createCrud } = App;
-    let roomNames = [];   // kept up to date by onLoaded, used to suggest the next room number
+    let roomNames = [];   // Room numbers already saved
 
-    // 201, 202, 203 ... = highest room number + 1 (starts at 201 when there are no rooms yet)
+    // Suggests the next room number: the highest saved number + 1 (starts at 201)
     function nextRoomNo() {
         const nums = roomNames.map(function (n) { return parseInt(n, 10); })
             .filter(function (n) { return !isNaN(n); });

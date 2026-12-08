@@ -65,6 +65,32 @@ function current_faculty_id(PDO $db): int {
     return link_faculty_record($db, (int)$_SESSION['user_id'], $user['full_name'], $user['email']);
 }
 
+// Returns a message if the room, faculty or section is already booked at that time, or null if everything is free.
+// $ignoreId skips one schedule (used when replacing it).
+function schedule_conflict(PDO $db, string $day, string $start, string $end, int $roomId, int $facultyId, int $sectionId, int $ignoreId = 0): ?string {
+    // Two classes clash when the new one starts before the old one ends
+    // AND ends after the old one starts. Back-to-back classes (8-10 and 10-12) are allowed.
+    $checks = [
+        'room_id'    => [$roomId,    'That room is already booked'],
+        'faculty_id' => [$facultyId, 'That faculty already has a class'],
+        'section_id' => [$sectionId, 'That section already has a class'],
+    ];
+    foreach ($checks as $col => [$value, $text]) {   // $col comes from the fixed list above, so it is safe to use in SQL
+        $stmt = $db->prepare("
+            SELECT s.subject_code, sc.start_time, sc.end_time
+            FROM schedules sc JOIN subjects s ON s.id = sc.subject_id
+            WHERE sc.day_of_week = ? AND sc.{$col} = ? AND sc.start_time < ? AND sc.end_time > ?
+              AND sc.id != ?
+            LIMIT 1
+        ");
+        $stmt->execute([$day, $value, $end, $start, $ignoreId]);
+        if ($hit = $stmt->fetch()) {
+            return "{$text} on {$day} {$hit['start_time']}-{$hit['end_time']} ({$hit['subject_code']}).";
+        }
+    }
+    return null;
+}
+
 function getDB(): PDO {
     static $pdo = null;
     if ($pdo) return $pdo;
@@ -156,6 +182,8 @@ function initSchema(PDO $pdo): void {
         id          INTEGER PRIMARY KEY AUTOINCREMENT,
         faculty_id  INTEGER NOT NULL REFERENCES faculty(id)  ON DELETE CASCADE,
         subject_id  INTEGER REFERENCES subjects(id) ON DELETE SET NULL,
+        room_id     INTEGER REFERENCES rooms(id) ON DELETE SET NULL,
+        section_id  INTEGER REFERENCES sections(id) ON DELETE SET NULL,
         day_of_week TEXT NOT NULL CHECK (day_of_week IN ('Mon','Tue','Wed','Thu','Fri','Sat','Sun')),
         start_time  TEXT NOT NULL,
         end_time    TEXT NOT NULL,
@@ -180,6 +208,18 @@ function initSchema(PDO $pdo): void {
         $pdo->exec('ALTER TABLE faculty ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE SET NULL');
     }
     $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_faculty_user ON faculty(user_id)');
+
+    // Databases made before requests had a preferred room need the room_id column added
+    $cols = array_column($pdo->query('PRAGMA table_info(requests)')->fetchAll(), 'name');
+    if (!in_array('room_id', $cols, true)) {
+        $pdo->exec('ALTER TABLE requests ADD COLUMN room_id INTEGER REFERENCES rooms(id) ON DELETE SET NULL');
+    }
+
+    // Databases made before requests had a section need the section_id column added
+    $cols = array_column($pdo->query('PRAGMA table_info(requests)')->fetchAll(), 'name');
+    if (!in_array('section_id', $cols, true)) {
+        $pdo->exec('ALTER TABLE requests ADD COLUMN section_id INTEGER REFERENCES sections(id) ON DELETE SET NULL');
+    }
 
     // Create the default admin account if there is none
     $admins = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn();

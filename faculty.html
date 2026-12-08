@@ -3,10 +3,10 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="main.css">
-        <script src="js/main.js" defer></script>
-        <script src="js/common.js" defer></script>
-        <script src="js/portal.js" defer></script>
+        <link rel="stylesheet" href="main.css?v=9">
+        <script src="js/main.js?v=9" defer></script>
+        <script src="js/common.js?v=9" defer></script>
+        <script src="js/portal.js?v=9" defer></script>
 
         <title>Faculty Room Schedule System</title>
     </head>
@@ -41,6 +41,29 @@
                     <h1>My Schedules</h1>
                     <p>Classes the admin has assigned to you.</p>
 
+                    <!-- Today's classes and calendar (same look as the admin Schedule page) -->
+                    <div class="row">
+                        <div class="box">
+                            <table class="dashboard-table">
+                                <thead>
+                                    <tr><th colspan="4" class="title">My Classes Today</th></tr>
+                                    <tr class="heading">
+                                        <th>Subject</th><th>Section</th><th>Room</th><th>Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mySchedToday"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="calendar" data-calendar>
+                            <div class="calendar-header"><h2 data-month-year></h2></div>
+                            <div class="calendar-days">
+                                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                            </div>
+                            <div class="calendar-dates" data-calendar-dates></div>
+                        </div>
+                    </div>
+
                     <div class="box">
                         <table class="complete-table">
                             <thead>
@@ -58,17 +81,25 @@
                 <section class="page" id="myRequests">
                     <h1>Schedule Request</h1>
 
-                    <div class="box">
+                    <div class="box request-box">
                         <h2>New Request</h2>
                         <p class="form-hint">Send your preferred class time. The admin reviews every request.</p>
 
                         <div class="request-form">
-                            <div class="wide">
-                                <label for="rqSubject">Subject (optional)</label>
-                                <select id="rqSubject"><option value="">- None -</option></select>
+                            <div>
+                                <label for="rqSubject">Subject *</label>
+                                <select id="rqSubject"><option value="">Select subject</option></select>
                             </div>
-                            <div class="wide">
-                                <label for="rqDay">Preferred Day</label>
+                            <div>
+                                <label for="rqRoom">Room *</label>
+                                <select id="rqRoom"><option value="">Select room</option></select>
+                            </div>
+                            <div>
+                                <label for="rqSection">Section *</label>
+                                <select id="rqSection"><option value="">Select section</option></select>
+                            </div>
+                            <div>
+                                <label for="rqDay">Preferred Day *</label>
                                 <select id="rqDay">
                                     <option value="Mon">Monday</option>
                                     <option value="Tue">Tuesday</option>
@@ -79,11 +110,11 @@
                                 </select>
                             </div>
                             <div>
-                                <label for="rqStart">Start Time</label>
+                                <label for="rqStart">Start Time *</label>
                                 <input type="time" id="rqStart">
                             </div>
                             <div>
-                                <label for="rqEnd">End Time</label>
+                                <label for="rqEnd">End Time *</label>
                                 <input type="time" id="rqEnd">
                             </div>
                             <div class="wide">
@@ -99,9 +130,9 @@
                     <div class="box">
                         <table class="complete-table">
                             <thead>
-                                <tr><th colspan="7" class="title">My Requests</th></tr>
+                                <tr><th colspan="9" class="title">My Requests</th></tr>
                                 <tr class="heading">
-                                    <th>Sent</th><th>Subject</th><th>Day</th><th>Time</th>
+                                    <th>Sent</th><th>Subject</th><th>Section</th><th>Room</th><th>Day</th><th>Time</th>
                                     <th>Notes</th><th>Status</th><th class="act">Actions</th>
                                 </tr>
                             </thead>

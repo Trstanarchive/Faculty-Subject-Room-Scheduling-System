@@ -46,3 +46,15 @@ signupBtn.addEventListener('click', signUp);
 [fullName, emailEl, passEl, confirmEl].forEach(el =>
     el.addEventListener('keydown', e => { if (e.key === 'Enter') signUp(); })
 );
+
+// Eye buttons: show or hide the password in the field they belong to
+document.querySelectorAll('.pw-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        const input = document.getElementById(btn.dataset.target);
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', String(show));
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        input.focus();
+    });
+});

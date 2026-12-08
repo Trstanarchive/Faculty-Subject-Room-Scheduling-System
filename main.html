@@ -3,17 +3,17 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="main.css">
-        <script src="js/main.js" defer></script>
-        <script src="js/common.js" defer></script>
-        <script src="js/faculty.js" defer></script>
-        <script src="js/subject.js" defer></script>
-        <script src="js/section.js" defer></script>
-        <script src="js/room.js" defer></script>
-        <script src="js/dashboard.js" defer></script>
-        <script src="js/schedule.js" defer></script>
-        <script src="js/requests.js" defer></script>
-        <script src="js/reports.js" defer></script>
+        <link rel="stylesheet" href="main.css?v=5">
+        <script src="js/main.js?v=5" defer></script>
+        <script src="js/common.js?v=5" defer></script>
+        <script src="js/faculty.js?v=5" defer></script>
+        <script src="js/subject.js?v=5" defer></script>
+        <script src="js/section.js?v=5" defer></script>
+        <script src="js/room.js?v=5" defer></script>
+        <script src="js/dashboard.js?v=5" defer></script>
+        <script src="js/schedule.js?v=5" defer></script>
+        <script src="js/requests.js?v=7" defer></script>
+        <script src="js/reports.js?v=5" defer></script>
 
         <title>Faculty Room Schedule System</title>
     </head>
@@ -148,17 +148,14 @@
                         <table class="faculty-table">
                              <thead>
                                 <tr>
-                                    <th colspan="6">
-                                        <div class="th-flex"><span>Faculty Members</span>
-                                            <button class="add-btn" data-add="faculty">+ Add New Faculty</button>
-                                        </div>
+                                    <th colspan="5">
+                                        <div class="th-flex"><span>Faculty Members</span></div>
                                     </th>
                                 </tr>
                                 <tr class="heading">
                                     <th>Faculty ID</th>
                                     <th>Name</th>
                                     <th>Email</th>
-                                    <th>Account</th>
                                     <th>Teaching Assignment</th>
                                     <th class="act">Actions</th>
                                 </tr>
@@ -309,9 +306,9 @@
                     <div class="box">
                         <table class="complete-table">
                             <thead>
-                                <tr><th colspan="8" class="title">Requests from Faculty</th></tr>
+                                <tr><th colspan="10" class="title">Requests from Faculty</th></tr>
                                 <tr class="heading">
-                                    <th>Sent</th><th>Faculty</th><th>Subject</th><th>Day</th>
+                                    <th>Sent</th><th>Faculty</th><th>Subject</th><th>Section</th><th>Room</th><th>Day</th>
                                     <th>Time</th><th>Notes</th><th>Status</th><th class="act">Actions</th>
                                 </tr>
                             </thead>

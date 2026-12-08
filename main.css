@@ -341,6 +341,7 @@ td { border-bottom: 1px solid rgba(255, 255, 255, .08); }
 .calendar-dates .empty {
     cursor: default;
 }
+.calendar-dates .has-class { box-shadow: inset 0 -3px 0 #38bdf8; }   /* Faculty calendar: sky blue line under days that have a class */
 .calendar-dates .today {
     background: #3478c5;
     font-weight: 700;
@@ -686,3 +687,16 @@ input.report-search:focus {
 @media (max-width: 768px) {
     .request-form { grid-template-columns: 1fr; }
 }
+
+/* Actions column: edit and delete icons sit on the right of each management table */
+.faculty-table th.act, .faculty-table td.act,
+.subject-table th.act, .subject-table td.act,
+.section-table th.act, .section-table td.act,
+.room-table th.act, .room-table td.act {
+    text-align: right;
+    padding-right: 30px;
+}
+
+/* Faculty page: keep the request form a readable width */
+.request-box { max-width: 720px; }
+.request-form > div { min-width: 0; }

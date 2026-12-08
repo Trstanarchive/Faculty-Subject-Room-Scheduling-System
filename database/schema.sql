@@ -70,11 +70,13 @@ CREATE TABLE IF NOT EXISTS schedules (
 CREATE INDEX IF NOT EXISTS idx_sched_room ON schedules(room_id, day_of_week);
 CREATE INDEX IF NOT EXISTS idx_sched_fac  ON schedules(faculty_id, day_of_week);
 
--- Public requests sent by faculty, reviewed by the admin
+-- Schedule requests sent by faculty, reviewed by the admin. Approving one creates a schedule.
 CREATE TABLE IF NOT EXISTS requests (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     faculty_id  INTEGER NOT NULL REFERENCES faculty(id)  ON DELETE CASCADE,
     subject_id  INTEGER REFERENCES subjects(id) ON DELETE SET NULL,
+    room_id     INTEGER REFERENCES rooms(id) ON DELETE SET NULL,
+    section_id  INTEGER REFERENCES sections(id) ON DELETE SET NULL,
     day_of_week TEXT NOT NULL CHECK (day_of_week IN ('Mon','Tue','Wed','Thu','Fri','Sat','Sun')),
     start_time  TEXT NOT NULL,
     end_time    TEXT NOT NULL,

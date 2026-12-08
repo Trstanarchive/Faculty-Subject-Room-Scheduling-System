@@ -3,7 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="logIn.css">
+    <link rel="stylesheet" href="logIn.css?v=2">
+    <style>
+        /* Show / hide password button (kept here so it works even if logIn.css is cached) */
+        .pw-wrap { position: relative; }
+        .pw-wrap input { padding-right: 44px; }
+        .pw-toggle { position: absolute; right: 6px; top: 0; height: 40px; width: 38px; padding: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: none; border: 0; color: #a6a6a6; cursor: pointer; }
+        .pw-toggle:hover, .pw-toggle:focus-visible { color: #fff; }
+        .pw-toggle .eye-closed { display: none; }
+        .pw-toggle[aria-pressed="true"] .eye-open { display: none; }
+        .pw-toggle[aria-pressed="true"] .eye-closed { display: block; }
+    </style>
     <title>Faculty Room Scheduling System</title>
 </head>
 <body>
@@ -27,7 +39,13 @@
                 <input type="email" id="email" placeholder="Enter your email">
 
                 <p class="form-label">Password</p>
-                <input type="password" id="password" placeholder="Enter your password">
+                <div class="pw-wrap">
+                    <input type="password" id="password" placeholder="Enter your password">
+                    <button type="button" class="pw-toggle" data-target="password" aria-label="Show password" aria-pressed="false">
+                        <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </button>
+                </div>
 
                 <p id="loginMessage" style="text-align:center;font-size:13px;min-height:18px;margin:0 0 15px;"></p>
 
@@ -40,6 +58,19 @@
         </div>
 
     </div>
-    <script src="js/logIn.js"></script>
+    <script src="js/logIn.js?v=2"></script>
+    <script>
+        // Eye buttons: show or hide the password in the field they belong to
+        document.querySelectorAll('.pw-toggle').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var input = document.getElementById(btn.dataset.target);
+                var show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                btn.setAttribute('aria-pressed', String(show));
+                btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                input.focus();
+            });
+        });
+    </script>
 </body>
 </html>

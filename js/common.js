@@ -32,8 +32,8 @@ const App = (function () {
         try {
             return await res.json();
         } catch (e) {
-            // The server sent an error page instead of JSON (check the PHP error log)
-            return { success: false, message: 'Server error. Please try again.' };
+            // The server sent an error page instead of JSON. 404 = the PHP file is missing, 500 = a PHP error.
+            return { success: false, message: 'Server error (' + res.status + '). Please try again.' };
         }
     }
 
@@ -143,7 +143,7 @@ const App = (function () {
     // cfg: { type, tbody, addBtn, singular, fields, cells(row), nameOf(row), onLoaded(rows) }
     function createCrud(cfg) {
         const tbody = document.querySelector(cfg.tbody);
-        const addBtn = document.querySelector(cfg.addBtn);
+        const addBtn = cfg.addBtn ? document.querySelector(cfg.addBtn) : null;   // some pages have no Add button
         let rows = [];
 
         function render() {
@@ -189,7 +189,7 @@ const App = (function () {
             });
         }
 
-        addBtn.addEventListener('click', function () { openEditor(null); });
+        if (addBtn) addBtn.addEventListener('click', function () { openEditor(null); });
 
         tbody.addEventListener('click', async function (e) {
             const btn = e.target.closest('button');

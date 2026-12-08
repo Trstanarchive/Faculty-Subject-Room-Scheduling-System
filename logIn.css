@@ -63,7 +63,6 @@ body {
 #logIn-logo {
     width: 100%;
     max-width: 325px;
-    min-height: 275px;
     height: auto;
     display: block;
     margin: 30px auto 0;
@@ -185,3 +184,16 @@ body {
         display: none;
     }
 }
+
+/* Show / hide password button on the login page */
+.pw-wrap { position: relative; }
+.pw-wrap #password { padding-right: 44px; }
+.pw-toggle {
+    position: absolute; right: 6px; top: 0; height: 38px; width: 38px;
+    display: flex; align-items: center; justify-content: center;
+    background: none; border: 0; color: #a6a6a6; cursor: pointer;
+}
+.pw-toggle:hover, .pw-toggle:focus-visible { color: #fff; }
+.pw-toggle .eye-closed { display: none; }
+.pw-toggle[aria-pressed="true"] .eye-open { display: none; }
+.pw-toggle[aria-pressed="true"] .eye-closed { display: block; }

@@ -41,3 +41,13 @@ loginBtn.addEventListener('click', doLogin);
 [emailInput, passInput].forEach(el =>
     el.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); })
 );
+
+// Eye button: show or hide the password
+const toggleBtn = document.getElementById('togglePassword');
+toggleBtn.addEventListener('click', function () {
+    const show = passInput.type === 'password';
+    passInput.type = show ? 'text' : 'password';
+    toggleBtn.setAttribute('aria-pressed', String(show));
+    toggleBtn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    passInput.focus();
+});

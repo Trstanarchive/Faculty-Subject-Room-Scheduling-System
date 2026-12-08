@@ -5,7 +5,7 @@
     createCrud({
         type: 'faculty',
         tbody: '#facultyData',
-        addBtn: '[data-add="faculty"]',
+        // No Add button: faculty are added automatically when they sign up
         singular: 'Faculty',
         fields: [
             { name: 'full_name',  label: 'Full Name',  required: true },
@@ -14,7 +14,7 @@
         ],
         // One entry per table column. The Actions column is added automatically.
         cells: function (r) {
-            return [esc(r.id), esc(r.full_name), esc(r.email || '—'), r.user_id ? 'Registered' : 'No account', esc(r.assignments || '—')];
+            return [esc(r.id), esc(r.full_name), esc(r.email || '—'), esc(r.assignments || '—')];
         },
         nameOf: function (r) { return r.full_name; },
         onLoaded: function (rows) {
