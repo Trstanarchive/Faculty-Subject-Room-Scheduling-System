@@ -25,15 +25,36 @@
         .pw-wrap .rq-field { padding-right:44px; }
         .pw-toggle { height:40px; }
         #signupBtn { padding:10px; color:white; background:#2f7fd1; border:1px solid #2f7fd1; font-family:'Poppins';
-            display:block; width:100%; max-width:200px; margin:0 auto 10px; border-radius:5px; cursor:pointer; }
+            display:block; width:100%; max-width:100%; margin:0 auto 10px; border-radius:5px; cursor:pointer; }
         #signupBtn:hover { background:#114e8a; }
         #signupBtn:disabled { opacity:.6; cursor:default; }
+        .logIn-container {
+            margin-top: 50px;
+            margin-bottom: 50px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        /* Log In button */
+        .login-text { text-align:center; font-size:12px; color:#a6a6a6; margin:15px 0 10px; }
+        .login-btn { padding:10px; color:white; background:#13233a; border:1px solid #2f7fd1;
+            font-family:'Poppins'; display:block; width:100%; box-sizing:border-box;
+            margin:0 auto 10px; border-radius:5px; cursor:pointer; text-align:center;
+            text-decoration:none; font-size:14px; }
+        .login-btn:hover { background:#114e8a; }
+
+        /* Adjust form width */
+        .right-side-content { max-width:380px !important; width:100%; margin:0 auto; box-sizing:border-box; }
+
+        @media (max-width:480px) {
+            .right-side-content { max-width:100% !important; padding:0 15px; }
+        }
     </style>
 </head>
 <body>
     <div class="logIn-container" style="min-height:550px;">
         <div class="right-side">
-            <div class="right-side-content" style="max-width:420px;">
+            <div class="right-side-content">
                 <h2>Create an Account</h2>
                 <p style="text-align:center;font-size:13px;color:#a6a6a6;margin-top:0;">
                     For faculty members. After you sign up, the admin can assign your schedule.
@@ -66,7 +87,9 @@
 
                 <p id="signupMessage" style="text-align:center;font-size:13px;min-height:18px;"></p>
                 <button id="signupBtn">Create Account</button>
-                <a href="logIn.html" style="display:block;text-align:center;color:#a6a6a6;font-size:12px;text-decoration:none;">Already have an account? Log in</a>
+
+                <p class="login-text">Already have an account?</p>
+                <a href="logIn.html" class="login-btn">Log In</a>
             </div>
         </div>
     </div>

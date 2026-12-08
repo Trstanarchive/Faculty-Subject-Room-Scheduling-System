@@ -170,8 +170,14 @@ body {
 .cards {
     display: grid;
     gap: 30px;
+    grid-template-columns: repeat(3, 1fr);
+}
+.Dcards {
+    display: grid;
+    gap: 30px;
     grid-template-columns: repeat(4, 1fr);
 }
+
 .card {
     min-width: 0;
     min-height: 100px;
@@ -462,8 +468,12 @@ td { border-bottom: 1px solid rgba(255, 255, 255, .08); }
     background-position: right 10px center;
 }
 .schedule-form-body select option {
-    background: #13233a;
-    color: #fff;
+    background-color: #1b2b40;
+    color: #f1f5f9;
+}
+.schedule-form-body select option:checked {
+    background-color: #294b70;
+    color: #ffffff;
 }
 .schedule-form-body input:hover, .schedule-form-body select:hover {
     border-color: rgba(52, 127, 209, .7);
@@ -475,6 +485,8 @@ td { border-bottom: 1px solid rgba(255, 255, 255, .08); }
 .schedule-form-row input[type="time"] {
     cursor: pointer;
     color-scheme: dark;
+    background-color: var(--bg);
+    color: #fff;
 }
 /* Save and Go back buttons */
 .actions {
@@ -700,3 +712,27 @@ input.report-search:focus {
 /* Faculty page: keep the request form a readable width */
 .request-box { max-width: 720px; }
 .request-form > div { min-width: 0; }
+
+/*
+.card-list li {
+    opacity: 0;
+    transform: translateY(-15px);
+    animation: rollDown .45s ease forwards;
+}
+.card-list li:nth-child(1) { animation-delay: .1s; }
+.card-list li:nth-child(2) { animation-delay: .2s; }
+.card-list li:nth-child(3) { animation-delay: .3s; }
+.card-list li:nth-child(4) { animation-delay: .4s; }
+.card-list li:nth-child(5) { animation-delay: .5s; }
+
+@keyframes rollDown {
+    from {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+    */
