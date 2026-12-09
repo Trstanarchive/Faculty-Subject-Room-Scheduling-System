@@ -53,7 +53,7 @@ const App = (function () {
         setTimeout(function () {
             el.classList.remove('show');
             setTimeout(function () { el.remove(); }, 300);
-        }, 2500);
+        }, ok === false ? 5000 : 2500);   // Errors stay longer so they can be read
     }
 
     function changed() {

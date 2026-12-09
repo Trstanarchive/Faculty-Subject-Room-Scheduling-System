@@ -2,7 +2,8 @@
 // Faculty only: the logged-in faculty member's own schedule requests
 // GET                 their requests, plus the subject, room and section lists for the form
 // POST (JSON body)    send a new request (saved as 'pending')
-// DELETE ?id=3        cancel one of their pending requests
+// DELETE ?id=3        cancel a pending request, or delete an approved / rejected one from their list
+//                     (deleting a request never changes the schedules)
 declare(strict_types=1);
 require __DIR__ . '/db.php';
 require_faculty();
@@ -33,12 +34,12 @@ if ($method === 'GET') {
 
 if ($method === 'DELETE') {
     $id = (int)($_GET['id'] ?? 0);
-    $stmt = $db->prepare("DELETE FROM requests WHERE id = ? AND faculty_id = ? AND status = 'pending'");
+    $stmt = $db->prepare('DELETE FROM requests WHERE id = ? AND faculty_id = ?');
     $stmt->execute([$id, $facultyId]);
     if ($stmt->rowCount() === 0) {
-        json_response(['success' => false, 'message' => 'Only your own pending requests can be cancelled.'], 404);
+        json_response(['success' => false, 'message' => 'Request not found.'], 404);
     }
-    json_response(['success' => true, 'message' => 'Request cancelled.']);
+    json_response(['success' => true, 'message' => 'Request removed.']);
 }
 
 if ($method === 'POST') {

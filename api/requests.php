@@ -2,7 +2,8 @@
 // Admin only: review the requests that faculty sent
 // GET                      list (pending first)
 // PUT    ?id=3 {status}    set the status to pending, approved or rejected.
-//                          Approving also adds a new schedule, but only if the time is free (no room, faculty or section clash).
+//                          Approving updates the faculty's existing schedule for that subject and section,
+//                          or adds a new one only when none exists. The time must be free (no room, faculty or section clash).
 // DELETE ?id=3             delete a request
 declare(strict_types=1);
 require __DIR__ . '/db.php';
@@ -16,6 +17,7 @@ if ($method === 'GET') {
     $rows = $db->query("
         SELECT r.id, r.created_at, r.day_of_week, r.start_time, r.end_time, r.notes, r.status,
                r.faculty_id, r.subject_id, r.room_id, r.section_id,
+               EXISTS (SELECT 1 FROM schedules x WHERE x.faculty_id = r.faculty_id AND x.subject_id = r.subject_id AND x.section_id = r.section_id) AS has_existing,
                f.full_name, s.subject_code, rm.room_name, sec.section_name
         FROM requests r
         JOIN faculty f ON f.id = r.faculty_id
@@ -49,43 +51,39 @@ if ($method === 'PUT') {
         $rom = (int)$req['room_id'];     $sec = (int)$req['section_id'];
         $day = $req['day_of_week'];      $st = $req['start_time'];  $en = $req['end_time'];
 
-        // Same conflict rules as Create New Schedule: the time must be free for the room, the faculty and the section.
-        // Back-to-back classes (8-10 and 10-12) are allowed.
-        $conflicts = [
-            'room_id'    => 'That room is already booked',
-            'faculty_id' => 'That faculty already has a class',
-            'section_id' => 'That section already has a class',
-        ];
-        $ids = ['room_id' => $rom, 'faculty_id' => $fac, 'section_id' => $sec];
-        foreach ($conflicts as $col => $text) {   // $col comes from the fixed list above, so it is safe to use in SQL
-            $stmt = $db->prepare("
-                SELECT s.subject_code, sc.start_time, sc.end_time
-                FROM schedules sc JOIN subjects s ON s.id = sc.subject_id
-                WHERE sc.day_of_week = ? AND sc.{$col} = ? AND sc.start_time < ? AND sc.end_time > ?
-                LIMIT 1
-            ");
-            $stmt->execute([$day, $ids[$col], $en, $st]);
-            if ($hit = $stmt->fetch()) {
-                json_response([
-                    'success' => false,
-                    'message' => "Cannot approve. {$text} on {$day} {$hit['start_time']}-{$hit['end_time']} ({$hit['subject_code']}).",
-                ], 409);
-            }
+        // A request about a class that already exists updates that class. A new schedule is added only when there is none.
+        $found = find_existing_schedule($db, $fac, $sub, $sec, $day);
+        if ($found['ambiguous']) {
+            json_response(['success' => false,
+                'message' => 'This faculty already has this subject and section on several days. Edit the right one directly in Schedule Reports, then reject this request.'], 409);
+        }
+        $existingId = $found['id'];
+
+        // Same scheduling rules as Create New Schedule (1-hour break, duplicate subject, professor and room availability).
+        // The schedule being updated is skipped.
+        $msg = schedule_conflict($db, $day, $st, $en, $rom, $fac, $sec, $sub, (int)$existingId);
+        if ($msg !== null) {
+            json_response(['success' => false, 'message' => 'Cannot approve. ' . $msg], 409);
         }
 
-        // Every approved request becomes its own new class; existing classes are never changed
         $db->beginTransaction();
         try {
-            $db->prepare('INSERT INTO schedules (faculty_id, subject_id, room_id, section_id, day_of_week, start_time, end_time, created_by)
-                          VALUES (?,?,?,?,?,?,?,?)')
-               ->execute([$fac, $sub, $rom, $sec, $day, $st, $en, $_SESSION['user_id']]);
+            if ($existingId) {
+                // Only the fields a request can change; the schedule's other details and record stay as they were
+                $db->prepare('UPDATE schedules SET room_id = ?, day_of_week = ?, start_time = ?, end_time = ? WHERE id = ?')
+                   ->execute([$rom, $day, $st, $en, $existingId]);
+            } else {
+                $db->prepare('INSERT INTO schedules (faculty_id, subject_id, room_id, section_id, day_of_week, start_time, end_time, created_by)
+                              VALUES (?,?,?,?,?,?,?,?)')
+                   ->execute([$fac, $sub, $rom, $sec, $day, $st, $en, $_SESSION['user_id']]);
+            }
             $db->prepare('UPDATE requests SET status = ? WHERE id = ?')->execute(['approved', $id]);
             $db->commit();
         } catch (Throwable $e) {
             $db->rollBack();
             json_response(['success' => false, 'message' => 'Could not save the schedule.'], 500);
         }
-        $note = 'Request approved. The schedule was added.';
+        $note = $existingId ? 'Request approved. The existing schedule was updated.' : 'Request approved. A new schedule was added.';
         json_response(['success' => true, 'message' => $note]);
     }
 

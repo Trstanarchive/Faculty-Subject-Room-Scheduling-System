@@ -76,30 +76,11 @@ if ($method === 'POST' || $method === 'PUT') {
         json_response(['success' => false, 'message' => 'End time must be after start time.'], 422);
     }
 
-    // Two classes clash when the new one starts before the old one ends
-    // AND ends after the old one starts. Back-to-back classes (8-10 and 10-12) are allowed.
-    // When replacing, the schedule being replaced is skipped (sc.id != ?).
-    $conflicts = [
-        'room_id'    => 'That room is already booked',
-        'faculty_id' => 'That faculty already has a class',
-        'section_id' => 'That section already has a class',
-    ];
-    $ids = ['room_id' => $rom, 'faculty_id' => $fac, 'section_id' => $sec];
-    foreach ($conflicts as $col => $text) {   // $col comes from the fixed list above, so it is safe to use in SQL
-        $stmt = $db->prepare("
-            SELECT s.subject_code, sc.start_time, sc.end_time
-            FROM schedules sc JOIN subjects s ON s.id = sc.subject_id
-            WHERE sc.day_of_week = ? AND sc.{$col} = ? AND sc.start_time < ? AND sc.end_time > ?
-              AND sc.id != ?
-            LIMIT 1
-        ");
-        $stmt->execute([$day, $ids[$col], $en, $st, $editId]);
-        if ($hit = $stmt->fetch()) {
-            json_response([
-                'success' => false,
-                'message' => "{$text} on {$day} {$hit['start_time']}-{$hit['end_time']} ({$hit['subject_code']}).",
-            ], 409);
-        }
+    // All scheduling rules are checked here on the server before anything is saved (see schedule_conflict in db.php).
+    // When replacing, the schedule being replaced is skipped.
+    $msg = schedule_conflict($db, $day, $st, $en, $rom, $fac, $sec, $sub, $editId);
+    if ($msg !== null) {
+        json_response(['success' => false, 'message' => $msg], 409);
     }
 
     try {

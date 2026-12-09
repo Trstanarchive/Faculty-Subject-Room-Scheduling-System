@@ -17,7 +17,7 @@
                 (r.status !== 'rejected' ? '<button class="mini-btn bad" data-status="rejected" data-id="' + r.id + '">Reject</button>' : '') +
                 '<button class="mini-btn bad" data-delete="' + r.id + '">Delete</button>';
             return '<tr><td>' + esc((r.created_at || '').slice(0, 10)) + '</td><td>' + esc(r.full_name) +
-                '</td><td>' + esc(r.subject_code || '—') + '</td><td>' + esc(r.section_name || '—') + '</td><td>' + esc(r.room_name || '—') +
+                '</td><td>' + esc(r.subject_code || '—') + (Number(r.has_existing) && r.status !== 'approved' ? ' <small title="Approving updates the existing schedule">(update)</small>' : '') + '</td><td>' + esc(r.section_name || '—') + '</td><td>' + esc(r.room_name || '—') +
                 '</td><td>' + esc(DAYS[r.day_of_week]) + '</td><td>' + esc(timeRange(r)) +
                 '</td><td>' + esc(r.notes || '—') + '</td><td class="status-' + esc(r.status) + '">' + esc(r.status) +
                 '</td><td class="act">' + buttons + '</td></tr>';

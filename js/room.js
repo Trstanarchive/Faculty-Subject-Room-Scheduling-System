@@ -18,7 +18,7 @@
         fields: [
             { name: 'room_name', label: 'Room No.', required: true, default: nextRoomNo },
             { name: 'building',  label: 'Building' },
-            { name: 'room_type', label: 'Room Type', type: 'select', options: ['Lecture', 'Laboratory'] },
+            { name: 'room_type', label: 'Room Type', type: 'select', options: ['Lecture', 'Laboratory', 'OG (Open-Ground)'] },
             { name: 'capacity',  label: 'Capacity', type: 'number' },
         ],
         cells: function (r) { return [esc(r.room_name), esc(r.room_type || '—'), esc(r.capacity ?? '—')]; },

@@ -8,7 +8,7 @@ $db        = getDB();
 $facultyId = current_faculty_id($db);
 
 $stmt = $db->prepare("
-    SELECT sc.id, sc.day_of_week, sc.start_time, sc.end_time,
+    SELECT sc.id, sc.subject_id, sc.section_id, sc.room_id, sc.day_of_week, sc.start_time, sc.end_time,
            s.subject_code, s.subject_name, sec.section_name, r.room_name
     FROM schedules sc
     JOIN subjects s   ON s.id   = sc.subject_id

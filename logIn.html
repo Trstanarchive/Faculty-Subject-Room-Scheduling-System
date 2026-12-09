@@ -3,19 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="logIn.css?v=2">
-    <style>
-        /* Show / hide password button (kept here so it works even if logIn.css is cached) */
-        .pw-wrap { position: relative; }
-        .pw-wrap input { padding-right: 44px; }
-        .pw-toggle { position: absolute; right: 6px; top: 0; height: 40px; width: 38px; padding: 0;
-            display: flex; align-items: center; justify-content: center;
-            background: none; border: 0; color: #a6a6a6; cursor: pointer; }
-        .pw-toggle:hover, .pw-toggle:focus-visible { color: #fff; }
-        .pw-toggle .eye-closed { display: none; }
-        .pw-toggle[aria-pressed="true"] .eye-open { display: none; }
-        .pw-toggle[aria-pressed="true"] .eye-closed { display: block; }
-    </style>
+    <link rel="stylesheet" href="logIn.css?v=6">
     <title>Faculty Room Scheduling System</title>
 </head>
 <body>
@@ -28,31 +16,31 @@
                 <img src="images/logo.png" id="logIn-logo" alt="Logo">
             </div>
         </div>
-        
+
         <div class="right-side">
             <div class="right-side-content">
                 <h2>Welcome !</h2>
-                <p style="text-align: center; margin-bottom: 20px; font-size: 14px;">Log in to your account</p>
-                <hr style="max-width: 200px; width: 100%; opacity: 0.5; margin-bottom: 25px;">
+                <p class="subtitle">Log in to your account</p>
+                <hr class="divider-short">
 
                 <p class="form-label">Email</p>
-                <input type="email" id="email" placeholder="Enter your email">
+                <input type="email" id="email" placeholder="Enter your email" autocomplete="username">
 
                 <p class="form-label">Password</p>
                 <div class="pw-wrap">
-                    <input type="password" id="password" placeholder="Enter your password">
+                    <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
                     <button type="button" class="pw-toggle" data-target="password" aria-label="Show password" aria-pressed="false">
                         <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                         <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                     </button>
                 </div>
 
-                <p id="loginMessage" style="text-align:center;font-size:13px;min-height:18px;margin:0 0 15px;"></p>
+                <p id="loginMessage" style="text-align:center;font-size:13px;min-height:18px;margin:0 0 12px;"></p>
 
                 <button id="logInbtn">Log In</button>
 
-                <p style="text-align:center;font-size:12px;margin-top:25px;color:#a6a6a6;">
-                    Faculty member? <a href="register.html" style="color:#2f7fd1;text-decoration:none;">Create an account</a>
+                <p class="register-text" style="font-size: 12px; display: flex; justify-content: center; align-items: center; gap: 4px;">Faculty member?
+                    <a href="register.html" style="font-size: 12px; text-decoration: none;">Create an account</a>
                 </p>
             </div>
         </div>

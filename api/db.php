@@ -65,15 +65,75 @@ function current_faculty_id(PDO $db): int {
     return link_faculty_record($db, (int)$_SESSION['user_id'], $user['full_name'], $user['email']);
 }
 
-// Returns a message if the room, faculty or section is already booked at that time, or null if everything is free.
-// $ignoreId skips one schedule (used when replacing it).
-function schedule_conflict(PDO $db, string $day, string $start, string $end, int $roomId, int $facultyId, int $sectionId, int $ignoreId = 0): ?string {
-    // Two classes clash when the new one starts before the old one ends
-    // AND ends after the old one starts. Back-to-back classes (8-10 and 10-12) are allowed.
+// Checks every scheduling rule. Returns an error message, or null when the schedule can be saved.
+// Used by both Create/Edit Schedule (schedules.php) and Approve Request (requests.php).
+// $ignoreId skips one schedule (the one being replaced or updated).
+//   1. Professor cannot have two classes at overlapping times
+//   2. Professor needs at least a 1-hour break between classes on the same day
+//   3. The same subject cannot be scheduled twice on the same day, unless it is a Laboratory or OG
+//      session or it is handled by a different professor
+//   4. A room cannot be used by two classes at the same time
+//   5. A section cannot have two classes at the same time
+function schedule_conflict(PDO $db, string $day, string $start, string $end, int $roomId, int $facultyId, int $sectionId, int $subjectId, int $ignoreId = 0): ?string {
+    $mins = fn(string $t): int => (int)substr($t, 0, 2) * 60 + (int)substr($t, 3, 2);
+    $fmt  = fn(string $t): string => date('g:i A', strtotime($t));
+    $newStart = $mins($start);
+    $newEnd   = $mins($end);
+
+    // Lecture, Laboratory or OG (Open-Ground) comes from the room's type.
+    // Laboratory and OG sessions are exempt from the duplicate-subject rule.
+    $exempt = fn($type): bool => strcasecmp((string)$type, 'Laboratory') === 0 || stripos((string)$type, 'OG') === 0;
+    $stmt = $db->prepare('SELECT room_type FROM rooms WHERE id = ?');
+    $stmt->execute([$roomId]);
+    $newIsLab = $exempt($stmt->fetchColumn());
+
+    // Every other class of this professor on that day
+    $stmt = $db->prepare("
+        SELECT sc.subject_id, sc.section_id, sc.start_time, sc.end_time, s.subject_code, r.room_type
+        FROM schedules sc
+        JOIN subjects s ON s.id = sc.subject_id
+        JOIN rooms    r ON r.id = sc.room_id
+        WHERE sc.faculty_id = ? AND sc.day_of_week = ? AND sc.id != ?
+    ");
+    $stmt->execute([$facultyId, $day, $ignoreId]);
+    $mine = $stmt->fetchAll();
+
+    // Rule 3 (professor availability): overlapping times
+    foreach ($mine as $c) {
+        if ($newStart < $mins($c['end_time']) && $newEnd > $mins($c['start_time'])) {
+            return "Professor Unavailable: This professor already has an assigned class during this time ({$c['subject_code']}, {$fmt($c['start_time'])} - {$fmt($c['end_time'])}).";
+        }
+    }
+    // Rule 1: at least a 1-hour break before or after another class
+    foreach ($mine as $c) {
+        if ($newStart < $mins($c['end_time']) + 60 && $newEnd + 60 > $mins($c['start_time'])) {
+            return "Scheduling Conflict: A minimum one-hour break is required between consecutive classes for this professor ({$c['subject_code']}, {$fmt($c['start_time'])} - {$fmt($c['end_time'])}).";
+        }
+    }
+    // Rule 2: the same subject cannot be scheduled again on the same day in the same section or the same room,
+    // whichever professor teaches it. A different section AND a different room is fine, and so is a Laboratory or OG session.
+    $stmt = $db->prepare("
+        SELECT sc.section_id, sc.room_id, sc.start_time, sc.end_time, s.subject_code, r.room_type
+        FROM schedules sc
+        JOIN subjects s ON s.id = sc.subject_id
+        JOIN rooms    r ON r.id = sc.room_id
+        WHERE sc.subject_id = ? AND sc.day_of_week = ? AND sc.id != ?
+    ");
+    $stmt->execute([$subjectId, $day, $ignoreId]);
+    foreach ($stmt->fetchAll() as $c) {
+        $sameSection = (int)$c['section_id'] === $sectionId;
+        $sameRoom    = (int)$c['room_id'] === $roomId;
+        $oldIsLab    = $exempt($c['room_type']);
+        if (($sameSection || $sameRoom) && !$newIsLab && !$oldIsLab) {
+            $why = $sameSection ? 'for this section' : 'in this room';
+            return "Duplicate Subject: This subject has already been scheduled on this day {$why} ({$c['subject_code']}, {$fmt($c['start_time'])} - {$fmt($c['end_time'])}).";
+        }
+    }
+
+    // Rule 4 (room) and the section check: plain overlap
     $checks = [
-        'room_id'    => [$roomId,    'That room is already booked'],
-        'faculty_id' => [$facultyId, 'That faculty already has a class'],
-        'section_id' => [$sectionId, 'That section already has a class'],
+        'room_id'    => [$roomId,    'Room Unavailable: This room is already occupied during the selected time'],
+        'section_id' => [$sectionId, 'Section Unavailable: This section already has a class during the selected time'],
     ];
     foreach ($checks as $col => [$value, $text]) {   // $col comes from the fixed list above, so it is safe to use in SQL
         $stmt = $db->prepare("
@@ -85,10 +145,38 @@ function schedule_conflict(PDO $db, string $day, string $start, string $end, int
         ");
         $stmt->execute([$day, $value, $end, $start, $ignoreId]);
         if ($hit = $stmt->fetch()) {
-            return "{$text} on {$day} {$hit['start_time']}-{$hit['end_time']} ({$hit['subject_code']}).";
+            return "{$text} ({$hit['subject_code']}, {$fmt($hit['start_time'])} - {$fmt($hit['end_time'])}).";
+        }
+    }
+
+    // One-hour interval for the same section, whichever professor teaches the other class
+    $stmt = $db->prepare("
+        SELECT s.subject_code, sc.start_time, sc.end_time
+        FROM schedules sc JOIN subjects s ON s.id = sc.subject_id
+        WHERE sc.section_id = ? AND sc.day_of_week = ? AND sc.id != ?
+    ");
+    $stmt->execute([$sectionId, $day, $ignoreId]);
+    foreach ($stmt->fetchAll() as $c) {
+        if ($newStart < $mins($c['end_time']) + 60 && $newEnd + 60 > $mins($c['start_time'])) {
+            return "Scheduling Conflict: A minimum one-hour break is required between consecutive classes for this section ({$c['subject_code']}, {$fmt($c['start_time'])} - {$fmt($c['end_time'])}).";
         }
     }
     return null;
+}
+
+// Finds the schedule a request is about, so approving it can update that schedule instead of adding a copy.
+// It is the same faculty, subject and section. If that class is held on several days, the one on the
+// requested day is used. Returns ['id' => int|null, 'ambiguous' => bool]
+function find_existing_schedule(PDO $db, int $facultyId, int $subjectId, int $sectionId, string $day): array {
+    $stmt = $db->prepare('SELECT id, day_of_week FROM schedules WHERE faculty_id = ? AND subject_id = ? AND section_id = ? ORDER BY id');
+    $stmt->execute([$facultyId, $subjectId, $sectionId]);
+    $rows = $stmt->fetchAll();
+    if (!$rows) return ['id' => null, 'ambiguous' => false];
+    foreach ($rows as $r) {
+        if ($r['day_of_week'] === $day) return ['id' => (int)$r['id'], 'ambiguous' => false];
+    }
+    if (count($rows) === 1) return ['id' => (int)$rows[0]['id'], 'ambiguous' => false];
+    return ['id' => null, 'ambiguous' => true];
 }
 
 function getDB(): PDO {

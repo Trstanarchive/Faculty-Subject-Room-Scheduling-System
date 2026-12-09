@@ -9,65 +9,96 @@
     font-weight: 400;
 }
 @keyframes appearForward {
-    from {
-        opacity: 0;
-        transform: translateY(30px) scale(0.95);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+:root {
+    --bg: #123043;          
+    --bg-glow: #27495e;     
+    --field: #1a4259;       
+    --field-border: rgba(255, 255, 255, 0.14);
+    --hint: #8fb8c6;      
+    --muted: #a9c3cd;      
+    --accent: #2f7694;     
+    --accent-dark: #25627d; 
+    --link: #6cc0dc;
+    color-scheme: dark;
 }
 body {
-   background: url(images/bg1.jpg); 
-    background-size: cover;
+    background-color: var(--bg);
+    background-image: radial-gradient(ellipse 75% 85% at 50% 50%, var(--bg-glow) 0%, #1b3c52 45%, var(--bg) 85%);
     background-repeat: no-repeat;
-    background-position: center;
     min-height: 100vh;
+    display: flex;
     align-items: center;
     justify-content: center;
-    display: flex;
     margin: 0;
+    padding: 24px 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
 }
 .logIn-container {
+    position: relative;
     display: flex;
-    background-color: #041020;
+    background-color: rgba(18, 48, 67, 0.85); 
     width: 800px;
     max-width: 90%;
-    min-height: 650px;
+    min-height: 600px;
     margin: auto;
     box-sizing: border-box;
     border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(180, 180, 180, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), 0 8px 20px rgba(0, 0, 0, 0.35), 0 0 60px rgba(130, 190, 220, 0.12);
+    overflow: hidden; 
     animation: appearForward 0.8s ease-out forwards;
 }
-
+.logIn-container::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(to bottom, transparent 0%, rgba(255,255,255,0.5) 20%, #fff 50%, rgba(255,255,255,0.5) 80%, transparent 100%);
+    pointer-events: none;
+}
 /* Left side */
 .left-side {
     width: 50%;
-    border-right: 1px solid rgba(180, 180, 180, 0.2);
-    
+    display: flex;
+    flex-direction: column;
 }
 .left-side-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     color: white;
-    font-family: 'Poppins';
-    padding: 50px;
-    justify-content: center;
+    padding: 48px 44px 0 44px;
+    box-sizing: border-box;
 }
 .left-side-content h1 {
     font-size: 25px;
+    line-height: 1.25;
+    margin: 20 0 14px;
 }
 .left-side-content p {
-    font-size: 16px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 0;
 }
 #logIn-logo {
-    width: 100%;
-    max-width: 325px;
-    height: auto;
     display: block;
-    margin: 30px auto 0;
+    margin-top: 50px;     
+    align-self: center;
+    width: auto;
+    filter: hue-rotate(-40deg) saturate(0.85);
+    max-width: 98%;
+    max-height: 600px;
+    height: auto;
+    object-position: bottom;
 }
-
 /* Right side */
 .right-side {
     width: 50%;
@@ -76,9 +107,7 @@ body {
     align-items: center;
 }
 .right-side-content {
-    font-family: 'Poppins';
     color: white;
-    padding: 30px;
     width: 100%;
     max-width: 325px;
     padding: 30px;
@@ -86,114 +115,92 @@ body {
 }
 .right-side-content h2 {
     text-align: center;
-    margin-top: 0;
-    margin-bottom: 10px;
-    font-size: 22px;
+    margin: 0 0 6px;
+    font-size: 24px;
 }
-.form-label {
-    font-size: 14px;
-    margin-bottom: 8px;
+.subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 16px;
+}
+.divider-short {
+    max-width: 200px;
+    width: 100%;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.6);
+    margin: 0 auto 26px;
+}
+.form-label { font-size: 13px;  margin: 0 0 6px; color: #e6f0f4;
 }
 #email, #password {
-    border-radius: 5px;
-    background-color: #13233a;
-    border: 1px solid #13233a;
-    color: white;
-    padding: 10px;
+    border-radius: 6px;
+    background-color: var(--field);
+    border: 1px solid var(--field-border);
+    color: #fff;                
+    caret-color: #fff;
+    padding: 11px 12px;
     width: 100%;
     box-sizing: border-box;
-    margin-bottom: 15px;
-    font-family: 'Poppins';
-    transition: all 0.4s ease;
-    box-shadow: 0 0px 5px rgba(180, 180, 180, 0.3)
-}
-#forgotPassword {
-    text-align: right;
-    font-size: 12px;
-    margin-top: -5px;
-    margin-bottom: 25px;
-    color: #a6a6a6;
-}
-#accountText {
-    text-align: center;
-    font-size: 12px;
-    margin-top: 25px;
-    margin-bottom: 10px;
-    color: #a6a6a6;
-}
-#logInbtn {
-    padding: 10px;
-    color: white;
-    background-color: #2f7fd1;
-    border: 1px solid #2f7fd1;
-    font-family: 'Poppins';
-    display: block;
-    max-width: 150px;
-    height: 40px;
-    width: 100%;
+    margin-bottom: 16px;
+    font-family: 'Poppins', sans-serif;
     font-size: 14px;
-    margin: 0 auto;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: all 0.3s ease;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
-#logInbtn:hover {
-    background-color: #114e8a;
-    border-color: #114e8a;
+#email::placeholder, #password::placeholder {
+    color: var(--hint);
+    opacity: 0.75;
 }
-#createAccountBtn {
-    border-radius: 5px;
-    background-color: #13233a;
-    border: 1px solid #2a3f65;
-    color: white;
-    display:block;
-    margin: 0 auto;
-    padding: 10px;
-    max-width: 250px;
-    width: 100%;
-    font-size: 14px;
-    font-family: 'Poppins';
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-#createAccountBtn:hover {
-    opacity: 2s;
-    background-color: #2f7fd1;
-    border-color: #2f7fd1;
-}
-@media screen and (max-width: 760px), screen and (max-height: 700px) {
-    .left-side {
-        display: none;
-    }
-    .right-side {
-        width: 100%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-    .logIn-container {
-        width: 90%;
-        min-height: 600px;
-    }
-    .right-side-content {
-        width: 100%;
-        max-width: 400px;
-        margin: 0 auto;
-    }
-    #logIn-logo {
-        display: none;
-    }
+#email:focus, #password:focus {
+    outline: none;
+    border-color: #4db3d4;
+    box-shadow: 0 0 0 3px rgba(77, 179, 212, 0.22);
 }
 
-/* Show / hide password button on the login page */
-.pw-wrap { position: relative; }
-.pw-wrap #password { padding-right: 44px; }
+#email:-webkit-autofill, #password:-webkit-autofill {
+    -webkit-text-fill-color: #fff;
+    caret-color: #fff;
+    -webkit-box-shadow: 0 0 0 1000px var(--field) inset;
+    transition: background-color 9999s ease-out;
+}
+#logInbtn {
+    display: block;
+    width: 75%;         
+    margin: 0 auto;   
+    height: 42px;
+    padding: 10px;
+    color: white;
+    background-color: var(--accent);
+    border: 1px solid var(--accent);
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+#logInbtn:hover { background-color: var(--accent-dark); border-color: var(--accent-dark); }
+#logInbtn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Show / hide password button */
+.pw-wrap { position: relative; margin-bottom: 14px; }
+.pw-wrap #password { padding-right: 44px; margin-bottom: 0; }
 .pw-toggle {
-    position: absolute; right: 6px; top: 0; height: 38px; width: 38px;
+    position: absolute; right: 6px; top: 0; height: 100%; width: 38px; padding: 0;
     display: flex; align-items: center; justify-content: center;
-    background: none; border: 0; color: #a6a6a6; cursor: pointer;
+    background: none; border: 0; color: var(--hint); cursor: pointer;
 }
 .pw-toggle:hover, .pw-toggle:focus-visible { color: #fff; }
 .pw-toggle .eye-closed { display: none; }
 .pw-toggle[aria-pressed="true"] .eye-open { display: none; }
 .pw-toggle[aria-pressed="true"] .eye-closed { display: block; }
+
+@media screen and (max-width: 760px) {
+    .logIn-container::before, .left-side { display: none; }
+    .right-side { width: 100%; }
+    .logIn-container { width: 90%; min-height: 560px; }
+    .right-side-content { max-width: 400px; margin: 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .logIn-container { animation: none; }
+}

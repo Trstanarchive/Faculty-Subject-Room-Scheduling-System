@@ -11,6 +11,8 @@
     const sectionSelect = document.getElementById('rqSection');
     const message = document.getElementById('rqMessage');
     const sendBtn = document.getElementById('rqSend');
+    const existingNote = document.getElementById('rqExisting') || document.createElement('p');   // spare element if faculty.html is the old one
+    let mySchedules = [];   // the faculty member's current classes, used to spot a request that updates one
 
     const timeRange = function (r) { return fmtTime(r.start_time) + ' - ' + fmtTime(r.end_time); };
     const empty = function (cols, text) { return '<tr class="empty-row"><td colspan="' + cols + '">' + text + '</td></tr>'; };
@@ -28,6 +30,7 @@
     async function loadSchedules() {
         const res = await api('myschedule.php');
         const rows = res.success ? res.data : [];
+        mySchedules = rows;
 
         if (!res.success) {
             schedBody.innerHTML = empty(5, esc(res.message || 'Could not load your schedules.'));
@@ -49,6 +52,7 @@
         }).join('') : empty(4, 'No classes scheduled today.');
 
         markCalendar(rows);
+        checkExisting(false);   // last, so a problem here can never stop the tables above from showing
     }
 
     // The subject list comes from Subject Management, so it is refreshed every time the page loads
@@ -89,6 +93,31 @@
         sectionSelect.value = chosen;
     }
 
+    // If the chosen subject and section already have a class, the request will update it, so show its current details.
+    // prefill: copy the class's room, day and time into the form (done when the subject or section is changed)
+    function checkExisting(prefill) {
+        const matches = mySchedules.filter(function (r) {
+            return subjectSelect.value && sectionSelect.value &&
+                String(r.subject_id) === subjectSelect.value && String(r.section_id) === sectionSelect.value;
+        });
+        if (!matches.length) { existingNote.style.display = 'none'; return; }
+        const dayEl = document.getElementById('rqDay');
+        const m = matches.find(function (r) { return r.day_of_week === dayEl.value; }) || matches[0];
+        if (prefill) {
+            dayEl.value = m.day_of_week;
+            roomSelect.value = String(m.room_id);
+            document.getElementById('rqStart').value = m.start_time;
+            document.getElementById('rqEnd').value = m.end_time;
+        }
+        existingNote.textContent = 'You already have this class (' + DAYS[m.day_of_week] + ' ' + timeRange(m) + ', Room ' + m.room_name +
+            '). Your request will update that schedule instead of adding a new one.';
+        existingNote.style.display = '';
+    }
+    subjectSelect.addEventListener('change', function () { checkExisting(true); });
+    sectionSelect.addEventListener('change', function () { checkExisting(true); });
+    const dayEl0 = document.getElementById('rqDay');
+    if (dayEl0) dayEl0.addEventListener('change', function () { checkExisting(false); });
+
     async function loadRequests() {
         const res = await api('myrequest.php');
         if (!res.success) {
@@ -109,8 +138,8 @@
             return;
         }
         reqBody.innerHTML = res.data.map(function (r) {
-            const cancel = r.status === 'pending'
-                ? '<button class="mini-btn bad" data-cancel="' + r.id + '">Cancel</button>' : '';
+            const cancel = '<button class="mini-btn bad" data-cancel="' + r.id + '" data-status="' + esc(r.status) + '">' +
+                (r.status === 'pending' ? 'Cancel' : 'Delete') + '</button>';
             return '<tr><td>' + esc((r.created_at || '').slice(0, 10)) + '</td><td>' + esc(r.subject_code || '—') +
                 '</td><td>' + esc(r.section_name || '—') + '</td><td>' + esc(r.room_name || '—') + '</td><td>' + esc(DAYS[r.day_of_week]) + '</td><td>' + esc(timeRange(r)) +
                 '</td><td>' + esc(r.notes || '—') + '</td><td class="status-' + esc(r.status) + '">' + esc(r.status) +
@@ -156,14 +185,16 @@
 
     reqBody.addEventListener('click', async function (e) {
         const btn = e.target.closest('button[data-cancel]');
-        if (!btn || !confirm('Cancel this request?')) return;
+        if (!btn) return;
+        const pending = btn.dataset.status === 'pending';
+        if (!confirm(pending ? 'Cancel this request?' : 'Delete this request from your list?\nYour schedule will not be changed.')) return;
         const res = await api('myrequest.php?id=' + btn.dataset.cancel, { method: 'DELETE' });
         toast(res.message, res.success);
         loadRequests();
     });
 
     // Reload when a page is opened, so approved requests and new lists show up without refreshing the browser
-    document.querySelector('.sidebar a[data-page="myRequests"]').addEventListener('click', loadRequests);
+    document.querySelector('.sidebar a[data-page="myRequests"]').addEventListener('click', function () { loadSchedules(); loadRequests(); });
     document.querySelector('.sidebar a[data-page="mySchedules"]').addEventListener('click', loadSchedules);
 
     loadSchedules();

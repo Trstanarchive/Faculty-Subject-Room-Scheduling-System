@@ -1,108 +1,147 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="logIn.css?v=2">
-    <style>
-        /* Show / hide password button (kept here so it works even if logIn.css is cached) */
-        .pw-wrap { position: relative; }
-        .pw-wrap input { padding-right: 44px; }
-        .pw-toggle { position: absolute; right: 6px; top: 0; height: 40px; width: 38px; padding: 0;
-            display: flex; align-items: center; justify-content: center;
-            background: none; border: 0; color: #a6a6a6; cursor: pointer; }
-        .pw-toggle:hover, .pw-toggle:focus-visible { color: #fff; }
-        .pw-toggle .eye-closed { display: none; }
-        .pw-toggle[aria-pressed="true"] .eye-open { display: none; }
-        .pw-toggle[aria-pressed="true"] .eye-closed { display: block; }
-    </style>
+    <link rel="stylesheet" href="logIn.css?v=6">
+    <link rel="stylesheet" href="register.css?v=1">
+
     <title>Create a Faculty Account</title>
-    <style>
-        .right-side { width: 100%; }
-        .rq-field { border-radius:5px; background-color:#13233a; border:1px solid #13233a; color:white;
-            padding:10px; width:100%; box-sizing:border-box; margin-bottom:15px; font-family:'Poppins';
-            box-shadow:0 0 5px rgba(180,180,180,.3); font-size:14px; }
-        .pw-wrap .rq-field { padding-right:44px; }
-        .pw-toggle { height:40px; }
-        #signupBtn { padding:10px; color:white; background:#2f7fd1; border:1px solid #2f7fd1; font-family:'Poppins';
-            display:block; width:100%; max-width:100%; margin:0 auto 10px; border-radius:5px; cursor:pointer; }
-        #signupBtn:hover { background:#114e8a; }
-        #signupBtn:disabled { opacity:.6; cursor:default; }
-        .logIn-container {
-            margin-top: 50px;
-            margin-bottom: 50px;
-            max-width: 600px;
-            width: 100%;
-        }
-
-        /* Log In button */
-        .login-text { text-align:center; font-size:12px; color:#a6a6a6; margin:15px 0 10px; }
-        .login-btn { padding:10px; color:white; background:#13233a; border:1px solid #2f7fd1;
-            font-family:'Poppins'; display:block; width:100%; box-sizing:border-box;
-            margin:0 auto 10px; border-radius:5px; cursor:pointer; text-align:center;
-            text-decoration:none; font-size:14px; }
-        .login-btn:hover { background:#114e8a; }
-
-        /* Adjust form width */
-        .right-side-content { max-width:380px !important; width:100%; margin:0 auto; box-sizing:border-box; }
-
-        @media (max-width:480px) {
-            .right-side-content { max-width:100% !important; padding:0 15px; }
-        }
-    </style>
 </head>
+
 <body>
-    <div class="logIn-container" style="min-height:550px;">
-        <div class="right-side">
-            <div class="right-side-content">
+    <div class="logIn-container register-container">
+        <div class="center-side">
+            <div class="center-side-content">
                 <h2>Create an Account</h2>
-                <p style="text-align:center;font-size:13px;color:#a6a6a6;margin-top:0;">
+
+                <p class="register-subtitle">
                     For faculty members. After you sign up, the admin can assign your schedule.
                 </p>
-                <hr style="max-width:200px;width:100%;opacity:.5;margin-bottom:20px;">
 
+                <hr class="register-divider">
+
+                <!-- Full Name -->
                 <p class="form-label">Full Name</p>
                 <input type="text" id="fullName" class="rq-field" maxlength="100" placeholder="Enter your full name">
 
+                <!-- Email -->
                 <p class="form-label">Email</p>
                 <input type="email" id="email" class="rq-field" placeholder="Enter your email">
 
+                <!-- Password -->
                 <p class="form-label">Password</p>
+
                 <div class="pw-wrap">
                     <input type="password" id="password" class="rq-field" placeholder="At least 8 characters">
                     <button type="button" class="pw-toggle" data-target="password" aria-label="Show password" aria-pressed="false">
-                        <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+
+                        <svg class="eye-open"
+                            viewBox="0 0 24 24"
+                            width="20"
+                            height="20"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+
+                        </svg>
+
+                        <svg class="eye-closed"
+                            viewBox="0 0 24 24"
+                            width="20"
+                            height="20"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                            <line x1="1" y1="1" x2="23" y2="23"/>
+                        </svg>
                     </button>
                 </div>
 
+                <!-- Confirm Password -->
                 <p class="form-label">Confirm Password</p>
+
                 <div class="pw-wrap">
+
                     <input type="password" id="confirm" class="rq-field" placeholder="Enter your password again">
+
                     <button type="button" class="pw-toggle" data-target="confirm" aria-label="Show password" aria-pressed="false">
-                        <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+
+                        <svg class="eye-open"
+                            viewBox="0 0 24 24"
+                            width="20"
+                            height="20"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+
+                        </svg>
+
+                        <svg class="eye-closed"
+                            viewBox="0 0 24 24"
+                            width="20"
+                            height="20"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                            <line x1="1" y1="1" x2="23" y2="23"/>
+                        </svg>
                     </button>
                 </div>
+                <!-- Signup Message -->
+                <p id="signupMessage"
+                    style="text-align:center;font-size:13px;min-height:18px;"
+                ></p>
 
-                <p id="signupMessage" style="text-align:center;font-size:13px;min-height:18px;"></p>
+                <!-- Create Account -->
                 <button id="signupBtn">Create Account</button>
 
-                <p class="login-text">Already have an account?</p>
-                <a href="logIn.html" class="login-btn">Log In</a>
+                <!-- Login Link -->
+                <p class="login-text"> Already have an account?</p>
+
+                <a href="logIn.html" class="login-btn">
+                    Log In
+                </a>
             </div>
         </div>
     </div>
+
+    <!-- ORIGINAL REGISTRATION JAVASCRIPT -->
     <script src="js/register.js?v=2"></script>
+
+    <!-- SHOW / HIDE PASSWORD -->
     <script>
-        // Eye buttons: show or hide the password in the field they belong to
+
         document.querySelectorAll('.pw-toggle').forEach(function (btn) {
+
             btn.addEventListener('click', function () {
                 var input = document.getElementById(btn.dataset.target);
                 var show = input.type === 'password';
                 input.type = show ? 'text' : 'password';
                 btn.setAttribute('aria-pressed', String(show));
-                btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                btn.setAttribute(
+                    'aria-label',
+                    show ? 'Hide password' : 'Show password'
+                );
                 input.focus();
             });
         });
